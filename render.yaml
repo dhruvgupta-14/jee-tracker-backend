@@ -1,0 +1,33 @@
+# Render Blueprint: Render -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: jee-tracker-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: STUDENT_NAME
+        sync: false
+      - key: STUDENT_EMAIL
+        sync: false
+      - key: STUDENT_PASSWORD
+        sync: false
+      - key: VIEWER_NAME
+        sync: false
+      - key: VIEWER_EMAIL
+        sync: false
+      - key: VIEWER_PASSWORD
+        sync: false

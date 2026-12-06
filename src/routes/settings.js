@@ -1,0 +1,43 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { Settings, getSettings } from '../models/Settings.js';
+import { isDateStr } from '../lib/dates.js';
+
+const router = Router();
+
+const view = (s) => ({
+  lecturesPerSubject: s.lecturesPerSubject,
+  practiceSessions: s.practiceSessions,
+  weights: s.weights,
+  targetDate: s.targetDate,
+  restDay: s.restDay,
+});
+
+router.get('/', async (req, res) => {
+  res.json({ settings: view(await getSettings()) });
+});
+
+const weight = z.number().min(0).max(100);
+const schema = z.object({
+  lecturesPerSubject: z.number().int().min(0).max(10).optional(),
+  practiceSessions: z.number().int().min(1).max(6).optional(),
+  weights: z
+    .object({ lectures: weight, classNotes: weight, sheet: weight, pyq: weight, shortNotes: weight })
+    .optional(),
+  targetDate: z.union([z.string().refine(isDateStr, 'Date must be YYYY-MM-DD'), z.literal('')]).optional(),
+  restDay: z.number().int().min(0).max(6).nullable().optional(),
+});
+
+// Both accounts can change plan settings.
+router.put('/', async (req, res) => {
+  const body = schema.parse(req.body);
+  await getSettings();
+  const updated = await Settings.findOneAndUpdate(
+    { key: 'main' },
+    { $set: body },
+    { returnDocument: 'after', runValidators: true },
+  ).lean();
+  res.json({ settings: view(updated) });
+});
+
+export default router;
