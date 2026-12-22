@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { Chapter, STAGES, STAGE_STATUS } from '../models/Chapter.js';
+import { syllabusFilter } from '../data/syllabus.js';
 import { DailyLog } from '../models/DailyLog.js';
 import { getSettings } from '../models/Settings.js';
 import { requireStudent } from '../middleware/auth.js';
@@ -13,7 +14,7 @@ const router = Router();
 const dateField = z.string().refine(isDateStr, 'Date must be YYYY-MM-DD');
 
 async function loadChapter(id) {
-  const ch = await Chapter.findById(id);
+  const ch = await Chapter.findOne({ _id: id, ...syllabusFilter() });
   if (!ch) throw notFound('Chapter not found');
   return ch;
 }
@@ -25,7 +26,7 @@ async function respond(res, ch) {
 
 // List all chapters (summary view).
 router.get('/', async (req, res) => {
-  const filter = {};
+  const filter = syllabusFilter();
   if (req.query.classLevel) filter.classLevel = Number(req.query.classLevel);
   const [chapters, settings] = await Promise.all([
     Chapter.find(filter).sort({ classLevel: 1, subject: 1, order: 1 }).lean(),

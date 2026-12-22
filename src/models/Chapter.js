@@ -37,6 +37,8 @@ const chapterSchema = new mongoose.Schema(
     totalLectures: { type: Number, required: true, min: 1 },
 
     // Progress fields
+    // Work may have started before the first lecture was logged.
+    started: { type: Boolean, default: false },
     lectures: { type: [lectureSchema], default: [] },
     stages: {
       classNotes: { type: stageSchema, default: () => ({}) },

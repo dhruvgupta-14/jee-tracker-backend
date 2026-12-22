@@ -6,7 +6,7 @@ import { getSettings } from '../models/Settings.js';
 import { requireStudent } from '../middleware/auth.js';
 import { isDateStr, todayStr } from '../lib/dates.js';
 import { badRequest } from '../lib/errors.js';
-import { SUBJECTS } from '../data/syllabus.js';
+import { SUBJECTS, syllabusFilter } from '../data/syllabus.js';
 
 const router = Router();
 
@@ -110,7 +110,7 @@ router.put('/:date/practice/:slot', requireStudent, async (req, res) => {
   if (body.chapterId !== undefined) {
     if (body.chapterId === '') chapter = null;
     else {
-      const ch = await Chapter.findById(body.chapterId).select('_id subject').lean();
+      const ch = await Chapter.findOne({ _id: body.chapterId, ...syllabusFilter() }).select('_id subject').lean();
       if (!ch) throw badRequest('Chapter not found');
       chapter = ch._id;
     }

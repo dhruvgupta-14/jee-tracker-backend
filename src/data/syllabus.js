@@ -51,8 +51,6 @@ const maths = [
   ['Hyperbola', 6],
   ['Complex Number', 9],
   ['Statistics', 3],
-  ['Probability (XI)', 2],
-  ['Limit (XI)', 4],
   ['Quadratic Equation', 9],
   ['Sequence & Series', 9],
 ];
@@ -81,3 +79,6 @@ export const SYLLABUS = [
   ...build('chemistry', chemistry),
   ...build('maths', maths),
 ];
+
+// Old deployments may still have retired chapters in MongoDB.
+export const syllabusFilter = () => ({ key: { $in: SYLLABUS.map((ch) => ch.key) } });

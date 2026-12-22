@@ -59,6 +59,7 @@ export function chapterView(ch, weights, { detail = false } = {}) {
     order: ch.order,
     totalLectures: ch.totalLectures,
     lecturesDone: doneNos.length,
+    ongoing: doneNos.length < ch.totalLectures && (Boolean(ch.started) || doneNos.length > 0),
     doneNos,
     lastLectureAt: lastLectureAt(ch),
     stages: Object.fromEntries(STAGES.map((s) => [s, stageView(ch.stages?.[s])])),

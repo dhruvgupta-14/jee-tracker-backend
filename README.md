@@ -3,7 +3,7 @@
 Node.js + Express + MongoDB API for the JEE prep tracker.
 
 - **Two accounts only:** `student` (edits progress) and `viewer` (read-only + comments). They are created from env vars when the server starts. There's no sign-up.
-- **Class 11 syllabus** (44 chapters, 420 lectures) is loaded automatically from `src/data/syllabus.js`.
+- **Class 11 syllabus** (42 chapters, 414 lectures) is loaded automatically from `src/data/syllabus.js`.
 
 ## Run locally
 
@@ -48,7 +48,7 @@ Atlas → create a free **M0** cluster → Database Access: add a user → Netwo
 | GET/POST/DELETE | `/api/comments` | logged in |
 | GET/PUT | `/api/settings` | logged in |
 
-Marking a lecture done also adds it to that day's log, so the chapter tracker and the daily tracker never disagree.
+Marking a lecture done in the app also adds it to that day's log. Earlier work entered without a known date counts toward the syllabus only. Chapter lists and dashboard totals use the current syllabus keys.
 
 ## Adding Class 12 later
 

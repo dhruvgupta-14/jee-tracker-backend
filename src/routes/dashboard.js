@@ -4,7 +4,7 @@ import { DailyLog } from '../models/DailyLog.js';
 import { User } from '../models/User.js';
 import { Comment } from '../models/Comment.js';
 import { getSettings } from '../models/Settings.js';
-import { SUBJECTS } from '../data/syllabus.js';
+import { SUBJECTS, syllabusFilter } from '../data/syllabus.js';
 import { addDays, diffDays, todayStr, weekday } from '../lib/dates.js';
 import { chapterScore, doneLectureNos, lastLectureAt } from '../lib/progress.js';
 import { daySummary } from './daily.js';
@@ -51,7 +51,7 @@ router.get('/', async (req, res) => {
   const today = todayStr();
   const [settings, chapters, logs, student, recentComments] = await Promise.all([
     getSettings(),
-    Chapter.find().sort({ classLevel: 1, subject: 1, order: 1 }).lean(),
+    Chapter.find(syllabusFilter()).sort({ classLevel: 1, subject: 1, order: 1 }).lean(),
     DailyLog.find().sort({ date: 1 }).lean(),
     User.findOne({ role: 'student' }).select('name lastActiveAt').lean(),
     Comment.find().sort({ createdAt: -1 }).limit(5).lean(),
@@ -83,14 +83,14 @@ router.get('/', async (req, res) => {
       remaining === 0 ? today : pace > 0 ? addDays(today, Math.ceil(remaining / pace)) : null;
     const requiredPace = daysToTarget !== null && daysToTarget > 0 ? remaining / daysToTarget : null;
 
-    // "Current" chapter = the unfinished one with the most recent lecture, else the first unfinished.
+    // Prefer recent work, then chapters started before tracking began.
     const unfinished = chs.filter((c) => doneLectureNos(c).length < c.totalLectures);
     let current = null;
     for (const c of unfinished) {
       const at = lastLectureAt(c);
       if (at && (!current || at > current.at)) current = { c, at };
     }
-    const currentCh = current?.c || unfinished[0] || null;
+    const currentCh = current?.c || unfinished.find((c) => c.started) || unfinished[0] || null;
 
     return {
       subject,
