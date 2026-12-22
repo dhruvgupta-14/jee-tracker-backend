@@ -1,0 +1,642 @@
+{
+  "asOf": "2026-12-22",
+  "classLevel": 11,
+  "timeZone": "Asia/Kolkata",
+  "kind": "proposal",
+  "rules": {
+    "maxPerSubjectPerDay": 1,
+    "restDay": null,
+    "liveDatesFixed": true,
+    "flexibleRecordedDates": true,
+    "autoComplete": false
+  },
+  "liveCourse": {
+    "chapterKey": "11-chemistry-ionic-equilibrium",
+    "source": "User-supplied Unacademy schedule",
+    "numbering": "Provider skips 6. Use chapterLecture for the 12 tracker entries. Keep providerLesson for display.",
+    "lessons": [
+      {
+        "date": "2026-12-21",
+        "chapterLecture": 1,
+        "providerLesson": 1,
+        "title": "Electrolytes and Acid Base Concepts",
+        "url": "https://unacademy.com/class/electrolytes-and-acid-base-concepts/ZS6QX358",
+        "reportedWatched": true,
+        "watchedOn": null
+      },
+      {
+        "date": "2026-12-23",
+        "chapterLecture": 2,
+        "providerLesson": 2,
+        "title": "Autoprotolysis of Water, pH Scale",
+        "url": "https://unacademy.com/class/autoprotolysis-of-water-ph-scale/XHPTMIWV"
+      },
+      {
+        "date": "2026-12-25",
+        "chapterLecture": 3,
+        "providerLesson": 3,
+        "title": "PH Calculations for Strong Electrolyte Solutions",
+        "url": "https://unacademy.com/class/ph-calculations-for-strong-electrolyte-solutions/Q35G1F5G"
+      },
+      {
+        "date": "2026-12-28",
+        "chapterLecture": 4,
+        "providerLesson": 4,
+        "title": "Weak Monovalent Electrolyte Solutions & Doubt Clearing Session",
+        "url": "https://unacademy.com/class/weak-monovalent-electrolyte-solutions-doubt-clearing-session/B1YHR5Q8"
+      },
+      {
+        "date": "2026-12-30",
+        "chapterLecture": 5,
+        "providerLesson": 5,
+        "title": "Common Ion Effect",
+        "url": "https://unacademy.com/class/common-ion-effect/0OJCTQO9"
+      },
+      {
+        "date": "2027-01-01",
+        "chapterLecture": 6,
+        "providerLesson": 7,
+        "title": "Salt Hydrolysis - Part I",
+        "url": "https://unacademy.com/class/salt-hydrolysis-part-i/OBQ98GM4"
+      },
+      {
+        "date": "2027-01-04",
+        "chapterLecture": 7,
+        "providerLesson": 8,
+        "title": "Salt Hydrolysis - Part II",
+        "url": "https://unacademy.com/class/salt-hydrolysis-part-ii/WXL0GEP7"
+      },
+      {
+        "date": "2027-01-06",
+        "chapterLecture": 8,
+        "providerLesson": 9,
+        "title": "Buffer Solutions and Doubt Clearing Session",
+        "url": "https://unacademy.com/class/buffer-solutions-and-doubt-clearing-session/H8DZOKAR"
+      },
+      {
+        "date": "2027-01-08",
+        "chapterLecture": 9,
+        "providerLesson": 10,
+        "title": "Concept of Indicators and Titrations",
+        "url": "https://unacademy.com/class/concept-of-indicators-and-titrations/J0U06ZPK"
+      },
+      {
+        "date": "2027-01-11",
+        "chapterLecture": 10,
+        "providerLesson": 11,
+        "title": "Solubility - Part I",
+        "url": "https://unacademy.com/class/solubility-part-i/AO1W528D"
+      },
+      {
+        "date": "2027-01-13",
+        "chapterLecture": 11,
+        "providerLesson": 12,
+        "title": "Solubility - Part II",
+        "url": "https://unacademy.com/class/solubility-part-ii/797EYI8F"
+      },
+      {
+        "date": "2027-01-15",
+        "chapterLecture": 12,
+        "providerLesson": 13,
+        "title": "Solubility - Part III & Doubt Clearing Session",
+        "url": "https://unacademy.com/class/solubility-part-iii-doubt-clearing-session/8GCYWJCR"
+      }
+    ]
+  },
+  "days": [
+    {
+      "date": "2026-12-22",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 2 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 5 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 11 }
+    },
+    {
+      "date": "2026-12-23",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 3 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 6 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 2, "live": true }
+    },
+    {
+      "date": "2026-12-24",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 4 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 7 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 12 }
+    },
+    {
+      "date": "2026-12-25",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 5 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 8 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 3, "live": true }
+    },
+    {
+      "date": "2026-12-26",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 6 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 9 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 13 }
+    },
+    {
+      "date": "2026-12-27",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 7 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 10 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 14 }
+    },
+    {
+      "date": "2026-12-28",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 8 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 11 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 4, "live": true }
+    },
+    {
+      "date": "2026-12-29",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 9 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 12 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 15 }
+    },
+    {
+      "date": "2026-12-30",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 10 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 13 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 5, "live": true }
+    },
+    {
+      "date": "2026-12-31",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 11 },
+      "physics": { "chapterKey": "11-physics-center-of-mass-linear-momentum-and-collision", "lecture": 14 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 16 }
+    },
+    {
+      "date": "2027-01-01",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 12 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 1 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 6, "live": true }
+    },
+    {
+      "date": "2027-01-02",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 13 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 2 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 17 }
+    },
+    {
+      "date": "2027-01-03",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 14 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 3 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 18 }
+    },
+    {
+      "date": "2027-01-04",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 15 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 4 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 7, "live": true }
+    },
+    {
+      "date": "2027-01-05",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 16 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 5 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 19 }
+    },
+    {
+      "date": "2027-01-06",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 17 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 6 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 8, "live": true }
+    },
+    {
+      "date": "2027-01-07",
+      "maths": { "chapterKey": "11-maths-trigonometric-functions", "lecture": 18 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 7 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 20 }
+    },
+    {
+      "date": "2027-01-08",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 1 },
+      "physics": { "chapterKey": "11-physics-rotational-motion", "lecture": 8 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 9, "live": true }
+    },
+    {
+      "date": "2027-01-09",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 2 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 1 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 21 }
+    },
+    {
+      "date": "2027-01-10",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 3 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 2 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 22 }
+    },
+    {
+      "date": "2027-01-11",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 4 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 3 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 10, "live": true }
+    },
+    {
+      "date": "2027-01-12",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 5 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 4 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 23 }
+    },
+    {
+      "date": "2027-01-13",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 6 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 5 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 11, "live": true }
+    },
+    {
+      "date": "2027-01-14",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 7 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 6 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 24 }
+    },
+    {
+      "date": "2027-01-15",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 8 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 7 },
+      "chemistry": { "chapterKey": "11-chemistry-ionic-equilibrium", "lecture": 12, "live": true }
+    },
+    {
+      "date": "2027-01-16",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 9 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 8 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 25 }
+    },
+    {
+      "date": "2027-01-17",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 10 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 9 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 26 }
+    },
+    {
+      "date": "2027-01-18",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 11 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 10 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 27 }
+    },
+    {
+      "date": "2027-01-19",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 12 },
+      "physics": { "chapterKey": "11-physics-elasticity-thermal-expansion-calorimetry-and-heat-transfer", "lecture": 11 },
+      "chemistry": { "chapterKey": "11-chemistry-chemical-bonding", "lecture": 28 }
+    },
+    {
+      "date": "2027-01-20",
+      "maths": { "chapterKey": "11-maths-straight-line", "lecture": 13 },
+      "physics": { "chapterKey": "11-physics-ktg-and-thermodynamics", "lecture": 1 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 1 }
+    },
+    {
+      "date": "2027-01-21",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 1 },
+      "physics": { "chapterKey": "11-physics-ktg-and-thermodynamics", "lecture": 2 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 2 }
+    },
+    {
+      "date": "2027-01-22",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 2 },
+      "physics": { "chapterKey": "11-physics-ktg-and-thermodynamics", "lecture": 3 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 3 }
+    },
+    {
+      "date": "2027-01-23",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 3 },
+      "physics": { "chapterKey": "11-physics-ktg-and-thermodynamics", "lecture": 4 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 4 }
+    },
+    {
+      "date": "2027-01-24",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 4 },
+      "physics": { "chapterKey": "11-physics-ktg-and-thermodynamics", "lecture": 5 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 5 }
+    },
+    {
+      "date": "2027-01-25",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 5 },
+      "physics": { "chapterKey": "11-physics-ktg-and-thermodynamics", "lecture": 6 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 6 }
+    },
+    {
+      "date": "2027-01-26",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 6 },
+      "physics": { "chapterKey": "11-physics-ktg-and-thermodynamics", "lecture": 7 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 7 }
+    },
+    {
+      "date": "2027-01-27",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 7 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 1 },
+      "chemistry": { "chapterKey": "11-chemistry-nomenclature-boc-and-iupac", "lecture": 8 }
+    },
+    {
+      "date": "2027-01-28",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 8 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 2 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 1 }
+    },
+    {
+      "date": "2027-01-29",
+      "maths": { "chapterKey": "11-maths-circle", "lecture": 9 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 3 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 2 }
+    },
+    {
+      "date": "2027-01-30",
+      "maths": { "chapterKey": "11-maths-parabola", "lecture": 1 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 4 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 3 }
+    },
+    {
+      "date": "2027-01-31",
+      "maths": { "chapterKey": "11-maths-parabola", "lecture": 2 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 5 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 4 }
+    },
+    {
+      "date": "2027-02-01",
+      "maths": { "chapterKey": "11-maths-parabola", "lecture": 3 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 6 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 5 }
+    },
+    {
+      "date": "2027-02-02",
+      "maths": { "chapterKey": "11-maths-parabola", "lecture": 4 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 7 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 6 }
+    },
+    {
+      "date": "2027-02-03",
+      "maths": { "chapterKey": "11-maths-parabola", "lecture": 5 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 8 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 7 }
+    },
+    {
+      "date": "2027-02-04",
+      "maths": { "chapterKey": "11-maths-parabola", "lecture": 6 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 9 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 8 }
+    },
+    {
+      "date": "2027-02-05",
+      "maths": { "chapterKey": "11-maths-parabola", "lecture": 7 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 10 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 9 }
+    },
+    {
+      "date": "2027-02-06",
+      "maths": { "chapterKey": "11-maths-ellipse", "lecture": 1 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 11 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 10 }
+    },
+    {
+      "date": "2027-02-07",
+      "maths": { "chapterKey": "11-maths-ellipse", "lecture": 2 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 12 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 11 }
+    },
+    {
+      "date": "2027-02-08",
+      "maths": { "chapterKey": "11-maths-ellipse", "lecture": 3 },
+      "physics": { "chapterKey": "11-physics-fluid-mechanics", "lecture": 13 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 12 }
+    },
+    {
+      "date": "2027-02-09",
+      "maths": { "chapterKey": "11-maths-ellipse", "lecture": 4 },
+      "physics": { "chapterKey": "11-physics-simple-harmonic-motion", "lecture": 1 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 13 }
+    },
+    {
+      "date": "2027-02-10",
+      "maths": { "chapterKey": "11-maths-ellipse", "lecture": 5 },
+      "physics": { "chapterKey": "11-physics-simple-harmonic-motion", "lecture": 2 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 14 }
+    },
+    {
+      "date": "2027-02-11",
+      "maths": { "chapterKey": "11-maths-ellipse", "lecture": 6 },
+      "physics": { "chapterKey": "11-physics-simple-harmonic-motion", "lecture": 3 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 15 }
+    },
+    {
+      "date": "2027-02-12",
+      "maths": { "chapterKey": "11-maths-ellipse", "lecture": 7 },
+      "physics": { "chapterKey": "11-physics-simple-harmonic-motion", "lecture": 4 },
+      "chemistry": { "chapterKey": "11-chemistry-isomerism", "lecture": 16 }
+    },
+    {
+      "date": "2027-02-13",
+      "maths": { "chapterKey": "11-maths-hyperbola", "lecture": 1 },
+      "physics": { "chapterKey": "11-physics-waves", "lecture": 1 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 1 }
+    },
+    {
+      "date": "2027-02-14",
+      "maths": { "chapterKey": "11-maths-hyperbola", "lecture": 2 },
+      "physics": { "chapterKey": "11-physics-waves", "lecture": 2 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 2 }
+    },
+    {
+      "date": "2027-02-15",
+      "maths": { "chapterKey": "11-maths-hyperbola", "lecture": 3 },
+      "physics": { "chapterKey": "11-physics-waves", "lecture": 3 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 3 }
+    },
+    {
+      "date": "2027-02-16",
+      "maths": { "chapterKey": "11-maths-hyperbola", "lecture": 4 },
+      "physics": { "chapterKey": "11-physics-waves", "lecture": 4 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 4 }
+    },
+    {
+      "date": "2027-02-17",
+      "maths": { "chapterKey": "11-maths-hyperbola", "lecture": 5 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 1 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 5 }
+    },
+    {
+      "date": "2027-02-18",
+      "maths": { "chapterKey": "11-maths-hyperbola", "lecture": 6 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 2 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 6 }
+    },
+    {
+      "date": "2027-02-19",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 1 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 3 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 7 }
+    },
+    {
+      "date": "2027-02-20",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 2 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 4 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 8 }
+    },
+    {
+      "date": "2027-02-21",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 3 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 5 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 9 }
+    },
+    {
+      "date": "2027-02-22",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 4 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 6 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 10 }
+    },
+    {
+      "date": "2027-02-23",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 5 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 7 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 11 }
+    },
+    {
+      "date": "2027-02-24",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 6 },
+      "physics": { "chapterKey": "11-physics-gravitation", "lecture": 8 },
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 12 }
+    },
+    {
+      "date": "2027-02-25",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 7 },
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 13 }
+    },
+    {
+      "date": "2027-02-26",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 8 },
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 14 }
+    },
+    {
+      "date": "2027-02-27",
+      "maths": { "chapterKey": "11-maths-complex-number", "lecture": 9 },
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 15 }
+    },
+    {
+      "date": "2027-02-28",
+      "maths": { "chapterKey": "11-maths-statistics", "lecture": 1 },
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-general-organic-chemistry", "lecture": 16 }
+    },
+    {
+      "date": "2027-03-01",
+      "maths": { "chapterKey": "11-maths-statistics", "lecture": 2 },
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 1 }
+    },
+    {
+      "date": "2027-03-02",
+      "maths": { "chapterKey": "11-maths-statistics", "lecture": 3 },
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 2 }
+    },
+    {
+      "date": "2027-03-03",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 3 }
+    },
+    {
+      "date": "2027-03-04",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 4 }
+    },
+    {
+      "date": "2027-03-05",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 5 }
+    },
+    {
+      "date": "2027-03-06",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 6 }
+    },
+    {
+      "date": "2027-03-07",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 7 }
+    },
+    {
+      "date": "2027-03-08",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 8 }
+    },
+    {
+      "date": "2027-03-09",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 9 }
+    },
+    {
+      "date": "2027-03-10",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 10 }
+    },
+    {
+      "date": "2027-03-11",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 11 }
+    },
+    {
+      "date": "2027-03-12",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 12 }
+    },
+    {
+      "date": "2027-03-13",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 13 }
+    },
+    {
+      "date": "2027-03-14",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 14 }
+    },
+    {
+      "date": "2027-03-15",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 15 }
+    },
+    {
+      "date": "2027-03-16",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 16 }
+    },
+    {
+      "date": "2027-03-17",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 17 }
+    },
+    {
+      "date": "2027-03-18",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 18 }
+    },
+    {
+      "date": "2027-03-19",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 19 }
+    },
+    {
+      "date": "2027-03-20",
+      "maths": null,
+      "physics": null,
+      "chemistry": { "chapterKey": "11-chemistry-hydrocarbon", "lecture": 20 }
+    }
+  ]
+}

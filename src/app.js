@@ -1,5 +1,6 @@
 import { Change } from './models/Change.js';
 import { User } from './models/User.js';
+import schedule from './routes/schedule.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -40,6 +41,7 @@ export function createApp() {
   app.use('/api', (req, res, next) => {
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
       res.once('finish', async () => {
+        if (req.body?.preview === true && req.path === '/api/schedule') return;
         if (!req.user || res.statusCode >= 300) return;
         try {
           await Change.create({ actor: req.user.name, role: req.user.role, method: req.method,
@@ -55,6 +57,7 @@ export function createApp() {
   });
 
   // Logged in
+  app.use('/api/schedule', requireAuth, schedule);
   app.use('/api/chapters', requireAuth, chapterRoutes);
   app.use('/api/daily', requireAuth, dailyRoutes);
   app.use('/api/comments', requireAuth, commentRoutes);
