@@ -48,7 +48,7 @@ const chapterSchema = new mongoose.Schema(
     },
     note: { type: String, default: '' },
   },
-  { timestamps: true },
+  { timestamps: true, optimisticConcurrency: true },
 );
 
 chapterSchema.index({ subject: 1, classLevel: 1, order: 1 });

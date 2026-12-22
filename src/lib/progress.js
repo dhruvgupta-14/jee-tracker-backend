@@ -23,18 +23,9 @@ export function lastLectureAt(ch) {
   return last;
 }
 
-/** Weighted chapter completion, 0..100. */
-export function chapterScore(ch, weights) {
-  const lec = doneLectureNos(ch).length / ch.totalLectures;
-  const parts = [['lectures', lec], ...STAGES.map((s) => [s, stageFraction(ch.stages?.[s])])];
-  let sumW = 0;
-  let sum = 0;
-  for (const [k, v] of parts) {
-    const w = Number(weights?.[k] ?? 0);
-    sumW += w;
-    sum += w * v;
-  }
-  return sumW > 0 ? Math.round((sum / sumW) * 100) : 0;
+export function coreComplete(ch) {
+  return doneLectureNos(ch).length === ch.totalLectures &&
+    ch.stages?.sheet?.status === 'done' && ch.stages?.shortNotes?.status === 'done';
 }
 
 function stageView(st) {
@@ -64,7 +55,9 @@ export function chapterView(ch, weights, { detail = false } = {}) {
     lastLectureAt: lastLectureAt(ch),
     stages: Object.fromEntries(STAGES.map((s) => [s, stageView(ch.stages?.[s])])),
     note: ch.note || '',
-    score: chapterScore(ch, weights),
+    coreComplete: coreComplete(ch),
+    datedNos: (ch.lectures || []).filter((l) => l.done && (l.doneAt || l.doneOn)).map((l) => l.no),
+    score: Math.round(100 * doneNos.length / ch.totalLectures),
     updatedAt: ch.updatedAt,
   };
   if (detail) {

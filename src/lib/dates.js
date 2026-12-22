@@ -4,7 +4,7 @@ import { config } from '../config.js';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isDateStr(s) {
-  return typeof s === 'string' && DATE_RE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+  return typeof s === 'string' && DATE_RE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && addDays(s, 0) === s;
 }
 
 export function todayStr(tz = config.timezone) {

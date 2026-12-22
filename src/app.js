@@ -1,3 +1,5 @@
+import { Change } from './models/Change.js';
+import { User } from './models/User.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -33,6 +35,24 @@ export function createApp() {
     res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }),
   );
   app.use('/api/auth', authRoutes);
+
+  // Keep edits by the mentor separate from the student's own activity.
+  app.use('/api', (req, res, next) => {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+      res.once('finish', async () => {
+        if (!req.user || res.statusCode >= 300) return;
+        try {
+          await Change.create({ actor: req.user.name, role: req.user.role, method: req.method,
+            path: req.originalUrl.split('?')[0], label: res.locals.changeLabel });
+          if (req.user.role === 'student') await User.updateOne({ _id: req.user.id }, { lastActiveAt: new Date() });
+        } catch (err) { console.error('Change log failed', err.message); }
+      });
+    }
+    next();
+  });
+  app.get('/api/changes', requireAuth, async (req, res) => {
+    res.json({ changes: await Change.find().sort({ createdAt: -1 }).limit(50).lean() });
+  });
 
   // Logged in
   app.use('/api/chapters', requireAuth, chapterRoutes);

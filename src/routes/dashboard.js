@@ -6,7 +6,7 @@ import { Comment } from '../models/Comment.js';
 import { getSettings } from '../models/Settings.js';
 import { SUBJECTS, syllabusFilter } from '../data/syllabus.js';
 import { addDays, diffDays, todayStr, weekday } from '../lib/dates.js';
-import { chapterScore, doneLectureNos, lastLectureAt } from '../lib/progress.js';
+import { coreComplete, doneLectureNos, lastLectureAt } from '../lib/progress.js';
 import { daySummary } from './daily.js';
 
 const router = Router();
@@ -58,7 +58,6 @@ router.get('/', async (req, res) => {
   ]);
 
   const byDate = new Map(logs.map((l) => [l.date, daySummary(l)]));
-  const weights = settings.weights;
   const targetDate = settings.targetDate || null;
   const daysToTarget = targetDate ? diffDays(today, targetDate) : null;
 
@@ -68,7 +67,6 @@ router.get('/', async (req, res) => {
     const chs = chapters.filter((c) => c.subject === subject);
     const totalLectures = chs.reduce((a, c) => a + c.totalLectures, 0);
     const doneLectures = chs.reduce((a, c) => a + doneLectureNos(c).length, 0);
-    const weighted = chs.reduce((a, c) => a + chapterScore(c, weights) * c.totalLectures, 0);
     const stagesDone = Object.fromEntries(
       STAGES.map((s) => [s, chs.filter((c) => c.stages?.[s]?.status === 'done').length]),
     );
@@ -95,10 +93,10 @@ router.get('/', async (req, res) => {
     return {
       subject,
       chapters: chs.length,
-      chaptersComplete: chs.filter((c) => chapterScore(c, weights) === 100).length,
+      chaptersComplete: chs.filter((c) => coreComplete(c)).length,
       totalLectures,
       doneLectures,
-      completion: totalLectures ? Math.round(weighted / totalLectures) : 0,
+      completion: totalLectures ? Math.round(100 * doneLectures / totalLectures) : 0,
       stagesDone,
       pace: Math.round(pace * 100) / 100,
       requiredPace: requiredPace === null ? null : Math.round(requiredPace * 100) / 100,
@@ -117,19 +115,17 @@ router.get('/', async (req, res) => {
 
   const totalLectures = subjects.reduce((a, s) => a + s.totalLectures, 0);
   const doneLectures = subjects.reduce((a, s) => a + s.doneLectures, 0);
-  const overallCompletion = totalLectures
-    ? Math.round(subjects.reduce((a, s) => a + s.completion * s.totalLectures, 0) / totalLectures)
-    : 0;
+  const overallCompletion = totalLectures ? Math.round(100 * doneLectures / totalLectures) : 0;
 
   // ----- Backlog: all lectures watched, but practice/notes still pending -----
-  const stageLabel = { classNotes: 'Class notes', sheet: 'Sheet', pyq: 'PYQ', shortNotes: 'Short notes' };
+  const stageLabel = { classNotes: 'Class notes', sheet: 'Practice', pyq: 'PYQ', shortNotes: 'Short notes' };
   const backlog = chapters
     .filter((c) => doneLectureNos(c).length >= c.totalLectures)
     .map((c) => ({
       id: String(c._id),
       name: c.name,
       subject: c.subject,
-      pending: STAGES.filter((s) => c.stages?.[s]?.status !== 'done').map((s) => stageLabel[s]),
+      pending: ['sheet', 'shortNotes'].filter((s) => c.stages?.[s]?.status !== 'done').map((s) => stageLabel[s]),
     }))
     .filter((c) => c.pending.length > 0);
 

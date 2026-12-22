@@ -8,24 +8,31 @@ export function signToken(user) {
   });
 }
 
-export function requireAuth(req, res, next) {
+export async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Please log in' });
   try {
     const payload = jwt.verify(token, config.jwtSecret);
-    req.user = { id: payload.sub, role: payload.role, name: payload.name };
-    return next();
+    req.userId = payload.sub;
   } catch {
     return res.status(401).json({ error: 'Session expired, please log in again' });
   }
+  const account = await User.findById(req.userId).select('name role email').lean();
+  const configured = account && config.accounts[account.role];
+  if (!account || (configured && configured.email !== account.email)) {
+    return res.status(401).json({ error: 'Please log in again' });
+  }
+  req.user = { id: String(account._id), role: account.role, name: account.name };
+  return next();
 }
 
-/** Only the student account may change progress. Also records "last active". */
-export function requireStudent(req, res, next) {
-  if (req.user?.role !== 'student') {
-    return res.status(403).json({ error: 'Only the student account can change progress' });
-  }
-  User.updateOne({ _id: req.user.id }, { lastActiveAt: new Date() }).catch(() => {});
-  return next();
+export function requireEditor(req, res, next) {
+  if (!['student', 'viewer'].includes(req.user.role)) return res.sendStatus(403);
+  next();
+}
+
+export function requireMentor(req, res, next) {
+  if (req.user.role !== 'viewer') return res.status(403).json({ error: 'Mentor access required' });
+  next();
 }

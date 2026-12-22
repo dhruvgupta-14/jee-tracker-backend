@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { DailyLog, PRACTICE_TYPES } from '../models/DailyLog.js';
 import { Chapter } from '../models/Chapter.js';
 import { getSettings } from '../models/Settings.js';
-import { requireStudent } from '../middleware/auth.js';
+import { requireEditor } from '../middleware/auth.js';
 import { isDateStr, todayStr } from '../lib/dates.js';
 import { badRequest } from '../lib/errors.js';
 import { SUBJECTS, syllabusFilter } from '../data/syllabus.js';
@@ -100,7 +100,7 @@ const practiceSchema = z.object({
   note: z.string().max(2000).optional(),
 });
 
-router.put('/:date/practice/:slot', requireStudent, async (req, res) => {
+router.put('/:date/practice/:slot', requireEditor, async (req, res) => {
   const date = checkDate(req.params.date);
   const slot = Number(req.params.slot);
   if (!Number.isInteger(slot) || slot < 1 || slot > 6) throw badRequest('Slot must be 1-6');
@@ -132,7 +132,7 @@ router.put('/:date/practice/:slot', requireStudent, async (req, res) => {
   res.json({ day: await fullDay(date) });
 });
 
-router.put('/:date/note', requireStudent, async (req, res) => {
+router.put('/:date/note', requireEditor, async (req, res) => {
   const date = checkDate(req.params.date);
   const { dayNote } = z.object({ dayNote: z.string().max(5000) }).parse(req.body);
   await DailyLog.updateOne({ date }, { $set: { dayNote } }, { upsert: true });

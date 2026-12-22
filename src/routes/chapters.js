@@ -4,7 +4,7 @@ import { Chapter, STAGES, STAGE_STATUS } from '../models/Chapter.js';
 import { syllabusFilter } from '../data/syllabus.js';
 import { DailyLog } from '../models/DailyLog.js';
 import { getSettings } from '../models/Settings.js';
-import { requireStudent } from '../middleware/auth.js';
+import { requireEditor } from '../middleware/auth.js';
 import { chapterView } from '../lib/progress.js';
 import { isDateStr, todayStr } from '../lib/dates.js';
 import { badRequest, notFound } from '../lib/errors.js';
@@ -20,6 +20,7 @@ async function loadChapter(id) {
 }
 
 async function respond(res, ch) {
+  res.locals.changeLabel ||= ch.name;
   const settings = await getSettings();
   res.json({ chapter: chapterView(ch.toObject(), settings.weights, { detail: true }) });
 }
@@ -48,7 +49,7 @@ const lectureSchema = z.object({
   date: dateField.optional(),
 });
 
-router.put('/:id/lectures/:no', requireStudent, async (req, res) => {
+router.put('/:id/lectures/:no', requireEditor, async (req, res) => {
   const ch = await loadChapter(req.params.id);
   const no = Number(req.params.no);
   if (!Number.isInteger(no) || no < 1 || no > ch.totalLectures) {
@@ -56,6 +57,8 @@ router.put('/:id/lectures/:no', requireStudent, async (req, res) => {
   }
   const body = lectureSchema.parse(req.body);
   const date = body.date || todayStr();
+  if (date > todayStr()) throw badRequest("Can't log a future day");
+  res.locals.changeLabel = ch.name + ' · lecture ' + no;
 
   let entry = ch.lectures.find((l) => l.no === no);
   if (!entry) {
@@ -95,7 +98,7 @@ const stageSchema = z.object({
   totalCount: z.number().int().min(0).max(100000).optional(),
 });
 
-router.put('/:id/stages/:stage', requireStudent, async (req, res) => {
+router.put('/:id/stages/:stage', requireEditor, async (req, res) => {
   const { stage } = req.params;
   if (!STAGES.includes(stage)) throw badRequest(`Stage must be one of ${STAGES.join(', ')}`);
   const body = stageSchema.parse(req.body);
@@ -118,12 +121,40 @@ router.put('/:id/stages/:stage', requireStudent, async (req, res) => {
   await respond(res, ch);
 });
 
-router.put('/:id/note', requireStudent, async (req, res) => {
+router.put('/:id/note', requireEditor, async (req, res) => {
   const { note } = z.object({ note: z.string().max(10000) }).parse(req.body);
   const ch = await loadChapter(req.params.id);
   ch.note = note;
   await ch.save();
   await respond(res, ch);
+});
+
+// Explicit setup only. Never replace dated work with an undated entry.
+router.put('/:id/baseline', requireEditor, async (req, res) => {
+  const ch = await loadChapter(req.params.id);
+  const { numbers, stages, updatedAt } = z.object({
+    numbers: z.array(z.number().int().min(1).max(ch.totalLectures)).max(ch.totalLectures),
+    stages: z.partialRecord(z.enum(STAGES), z.enum(STAGE_STATUS)),
+    updatedAt: z.string(),
+  }).parse(req.body);
+  if (ch.updatedAt.toISOString() !== updatedAt) throw badRequest('Progress changed. Refresh before editing.');
+  const selected = new Set(numbers);
+  for (const l of ch.lectures) {
+    if (!l.doneOn && !l.doneAt) l.done = selected.has(l.no);
+    selected.delete(l.no);
+  }
+  for (const no of selected) ch.lectures.push({ no, done: true });
+  for (const [key, status] of Object.entries(stages)) {
+    if (ch.stages[key].status !== status) {
+      ch.stages[key].status = status;
+      ch.stages[key].updatedAt = new Date();
+    }
+  }
+  const saved = await Chapter.findOneAndUpdate({ _id: ch._id, updatedAt: ch.updatedAt },
+    { $set: { lectures: ch.lectures, stages: ch.stages }, $inc: { __v: 1 } },
+    { returnDocument: 'after', runValidators: true });
+  if (!saved) throw badRequest('Progress changed. Refresh before editing.');
+  await respond(res, saved);
 });
 
 export default router;
