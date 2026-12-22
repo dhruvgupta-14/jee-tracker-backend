@@ -45,6 +45,7 @@ async function fullDay(date) {
     const p = (log?.practice || []).find((x) => x.slot === i + 1);
     return {
       slot: i + 1,
+      recorded: Boolean(p),
       done: Boolean(p?.done),
       subject: p?.subject || '',
       chapterId: p?.chapter ? String(p.chapter) : '',
@@ -65,8 +66,11 @@ async function fullDay(date) {
       subject: l.subject,
       lectureNo: l.lectureNo,
       at: l.at,
+      minutes: l.minutes ?? null,
     })),
     practice,
+    lectureMinutes: (log?.lectures || []).reduce((sum, l) => sum + (l.minutes || 0), 0),
+    practiceMinutes: (log?.practice || []).reduce((sum, p) => sum + p.minutes, 0),
     dayNote: log?.dayNote || '',
     targets: { lecturesPerSubject: settings.lecturesPerSubject, practiceSessions: settings.practiceSessions },
   };
@@ -111,6 +115,7 @@ router.put('/:date/practice/:slot', requireEditor, async (req, res) => {
     if (body.chapterId === '') chapter = null;
     else {
       const ch = await Chapter.findOne({ _id: body.chapterId, ...syllabusFilter() }).select('_id subject').lean();
+      if (ch && body.subject && ch.subject !== body.subject) throw badRequest('Subject does not match chapter');
       if (!ch) throw badRequest('Chapter not found');
       chapter = ch._id;
     }

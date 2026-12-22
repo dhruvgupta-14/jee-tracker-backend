@@ -1,12 +1,13 @@
 import mongoose from 'mongoose';
 
-export const PRACTICE_TYPES = ['sheet', 'pyq', 'revision', 'shortNotes', 'other'];
+export const PRACTICE_TYPES = ['sheet', 'dpp', 'homework', 'module', 'pyq', 'revision', 'shortNotes', 'other'];
 
 const lectureEntrySchema = new mongoose.Schema(
   {
     chapter: { type: mongoose.Schema.Types.ObjectId, ref: 'Chapter', required: true },
     subject: { type: String, required: true },
     lectureNo: { type: Number, required: true },
+    minutes: { type: Number, default: null, min: 0, max: 1440 },
     at: { type: Date, default: Date.now },
   },
   { _id: false },
@@ -35,7 +36,7 @@ const dailyLogSchema = new mongoose.Schema(
     practice: { type: [practiceSchema], default: [] },
     dayNote: { type: String, default: '' },
   },
-  { timestamps: true },
+  { timestamps: true, optimisticConcurrency: true },
 );
 
 export const DailyLog = mongoose.model('DailyLog', dailyLogSchema);

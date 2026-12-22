@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Router } from 'express';
 import { z } from 'zod';
 import { Chapter, STAGES, STAGE_STATUS } from '../models/Chapter.js';
@@ -13,8 +14,8 @@ const router = Router();
 
 const dateField = z.string().refine(isDateStr, 'Date must be YYYY-MM-DD');
 
-async function loadChapter(id) {
-  const ch = await Chapter.findOne({ _id: id, ...syllabusFilter() });
+async function loadChapter(id, session = null) {
+  const ch = await Chapter.findOne({ _id: id, ...syllabusFilter() }).session(session);
   if (!ch) throw notFound('Chapter not found');
   return ch;
 }
@@ -47,10 +48,11 @@ const lectureSchema = z.object({
   done: z.boolean().optional(),
   note: z.string().max(2000).optional(),
   date: dateField.optional(),
+  minutes: z.number().int().min(0).max(1440).nullable().optional(),
 });
 
-router.put('/:id/lectures/:no', requireEditor, async (req, res) => {
-  const ch = await loadChapter(req.params.id);
+async function changeLecture(req, res, session) {
+  const ch = await loadChapter(req.params.id, session);
   const no = Number(req.params.no);
   if (!Number.isInteger(no) || no < 1 || no > ch.totalLectures) {
     throw badRequest(`Lecture number must be between 1 and ${ch.totalLectures}`);
@@ -72,10 +74,11 @@ router.put('/:id/lectures/:no', requireEditor, async (req, res) => {
     entry.done = true;
     entry.doneAt = new Date();
     entry.doneOn = date;
-    await DailyLog.updateOne({ date }, { $setOnInsert: { date } }, { upsert: true });
+    await DailyLog.updateOne({ date }, { $setOnInsert: { date } }, { upsert: true, session });
     await DailyLog.updateOne(
       { date, lectures: { $not: { $elemMatch: { chapter: ch._id, lectureNo: no } } } },
-      { $push: { lectures: { chapter: ch._id, subject: ch.subject, lectureNo: no, at: new Date() } } },
+      { $push: { lectures: { chapter: ch._id, subject: ch.subject, lectureNo: no, minutes: body.minutes ?? null, at: new Date() } } },
+      { session },
     );
   } else if (body.done === false && entry.done) {
     const prevDay = entry.doneOn;
@@ -83,11 +86,28 @@ router.put('/:id/lectures/:no', requireEditor, async (req, res) => {
     entry.doneAt = null;
     entry.doneOn = null;
     if (prevDay) {
-      await DailyLog.updateOne({ date: prevDay }, { $pull: { lectures: { chapter: ch._id, lectureNo: no } } });
+      await DailyLog.updateOne({ date: prevDay }, { $pull: { lectures: { chapter: ch._id, lectureNo: no } } }, { session });
     }
   }
 
-  await ch.save();
+  if (entry.done && body.minutes !== undefined && body.done !== true) {
+    if (entry.doneOn !== date) throw badRequest('Use the original study date');
+    const changed = await DailyLog.updateOne(
+      { date, lectures: { $elemMatch: { chapter: ch._id, lectureNo: no } } },
+      { $set: { 'lectures.$.minutes': body.minutes } }, { session });
+    if (!changed.matchedCount) throw badRequest('Lecture log missing');
+  }
+  await ch.save({ session });
+  return ch;
+
+}
+
+router.put('/:id/lectures/:no', requireEditor, async (req, res) => {
+  // Atlas and replica sets support atomic chapter + day writes. Keep standalone development usable.
+  const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+  const ch = hello.setName || hello.msg === 'isdbgrid'
+    ? await mongoose.connection.transaction(session => changeLecture(req, res, session))
+    : await changeLecture(req, res, null);
   await respond(res, ch);
 });
 
