@@ -77,6 +77,7 @@ router.put('/', async (req, res) => {
   const plan = await current();
   if (plan.version !== input.version) throw badRequest('Schedule changed. Refresh and preview again.');
   const changes = changesFor(plan, input);
+  res.locals.preview = input.preview;
   if (input.preview) return res.json({ changes });
   const updates = Object.fromEntries(changes.map(c => ['moves.' + c.id, c.date]));
   try {

@@ -2,7 +2,7 @@
 
 Node.js + Express + MongoDB API for the JEE prep tracker.
 
-- **Two accounts only:** `student` (edits progress) and `viewer` (read-only + comments). They are created from env vars when the server starts. There's no sign-up.
+- **Two accounts** are configured through the environment. The student and mentor can both edit progress. The mentor can publish weekly reviews. The existing `viewer` role and `VIEWER_*` variables identify the mentor for compatibility. There is no sign-up.
 - **Class 11 syllabus** (42 chapters, 414 lectures) is loaded automatically from `src/data/syllabus.js`.
 
 ## Run locally
@@ -40,15 +40,34 @@ Atlas → create a free **M0** cluster → Database Access: add a user → Netwo
 | GET | `/api/auth/me` | logged in |
 | GET | `/api/dashboard` | logged in |
 | GET | `/api/chapters`, `/api/chapters/:id` | logged in |
-| PUT | `/api/chapters/:id/lectures/:no` `{done?, note?, date?}` | student |
-| PUT | `/api/chapters/:id/stages/:stage` `{status?, doneCount?, totalCount?}` | student |
-| PUT | `/api/chapters/:id/note` `{note}` | student |
+| PUT | `/api/chapters/:id/lectures/:no` `{done?, note?, date?}` | either account |
+| PUT | `/api/chapters/:id/stages/:stage` `{status?, doneCount?, totalCount?}` | either account |
+| PUT | `/api/chapters/:id/note` `{note}` | either account |
 | GET | `/api/daily?from&to`, `/api/daily/:date` | logged in |
-| PUT | `/api/daily/:date/practice/:slot`, `/api/daily/:date/note` | student |
+| PUT | `/api/daily/:date/practice/:slot`, `/api/daily/:date/note` | either account |
 | GET/POST/DELETE | `/api/comments` | logged in |
 | GET/PUT | `/api/settings` | logged in |
 
 Marking a lecture done in the app also adds it to that day's log. Earlier work entered without a known date counts toward the syllabus only. Chapter lists and dashboard totals use the current syllabus keys.
+
+## Shared planning
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, PUT | `/api/schedule` | Shared plan and versioned preview, move, swap or skip |
+| PUT | `/api/chapters/:id/baseline` | Correct undated work while protecting dated lectures |
+| GET, POST, PUT | `/api/tasks`, `/api/tasks/:id` | To-dos, doubts, revision and assigned sets |
+| GET, PUT | `/api/reviews`, `/api/reviews/:week` | Monday-based reviews, mentor writes only |
+| GET | `/api/changes` | Recent edits by account |
+| GET, POST, PUT, DELETE | `/api/study/:chapter`, `/:id`, `/:id/retry` | Chapter study history and retries |
+
+The schedule file contains the supplied dates for Class 11. Source lesson numbers and tracker slots are separate. No progress is imported on startup. The schedule offers a confirmation for the first Ionic lesson. Core completion requires all lectures, practice and short notes. When active practice sets exist for a chapter, their completion replaces the manual practice indicator until those sets are dismissed.
+
+Use a MongoDB replica set for atomic lecture and day updates. A standalone development instance performs these writes separately. Study time is recorded in minutes. Unmeasured lectures do not add time. Change history stores the actor and a label, not a recoverable copy of each record.
+
+## Testing
+
+Run `node --test test/workflows.test.js`. The database test runs only if `TEST_MONGO_PORT` specifies a local MongoDB port. Use a disposable server. The test creates a unique database on loopback with synthetic accounts and leaves it for inspection. It never connects to the configured Atlas URI.
 
 ## Adding Class 12 later
 

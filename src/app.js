@@ -43,15 +43,17 @@ export function createApp() {
   // Keep edits by the mentor separate from the student's own activity.
   app.use('/api', (req, res, next) => {
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
-      res.once('finish', async () => {
-        if (req.body?.preview === true && req.path === '/api/schedule') return;
-        if (!req.user || res.statusCode >= 300) return;
+      const send = res.json.bind(res);
+      // Wait before clients refresh history. Never retry a saved edit if logging fails.
+      res.json = async data => {
+        if (!req.user || res.statusCode >= 300 || res.locals.preview) return send(data);
         try {
           await Change.create({ actor: req.user.name, role: req.user.role, method: req.method,
             path: req.originalUrl.split('?')[0], label: res.locals.changeLabel });
           if (req.user.role === 'student') await User.updateOne({ _id: req.user.id }, { lastActiveAt: new Date() });
         } catch (err) { console.error('Change log failed', err.message); }
-      });
+        return send(data);
+      };
     }
     next();
   });
@@ -80,6 +82,9 @@ export function createApp() {
       return res.status(400).json({ error: `${where}${first?.message || 'Invalid input'}` });
     }
     if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
+    if (err.name === 'VersionError' || err.code === 11000) {
+      return res.status(409).json({ error: 'The record changed. Refresh and try again.' });
+    }
     if (err.name === 'CastError') return res.status(400).json({ error: 'Invalid id' });
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
     console.error(err);
