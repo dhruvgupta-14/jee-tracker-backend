@@ -1,6 +1,7 @@
 import { Change } from './models/Change.js';
 import { User } from './models/User.js';
 import schedule from './routes/schedule.js';
+import tasks from './routes/tasks.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -57,6 +58,7 @@ export function createApp() {
   });
 
   // Logged in
+  app.use('/api/tasks', requireAuth, tasks);
   app.use('/api/schedule', requireAuth, schedule);
   app.use('/api/chapters', requireAuth, chapterRoutes);
   app.use('/api/daily', requireAuth, dailyRoutes);
