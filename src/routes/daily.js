@@ -20,8 +20,28 @@ export function daySummary(log) {
   const lecturesBySubject = Object.fromEntries(SUBJECTS.map((s) => [s, 0]));
   for (const l of log?.lectures || []) lecturesBySubject[l.subject] = (lecturesBySubject[l.subject] || 0) + 1;
   const practiceDone = (log?.practice || []).filter((p) => p.done).length;
-  const practiceMinutes = (log?.practice || []).filter((p) => p.done).reduce((a, p) => a + (p.minutes || 0), 0);
+  const subjectStats = Object.fromEntries(SUBJECTS.map(s => [s, { minutes: 0, attempted: 0, correct: 0 }]));
+  let lectureMinutes = 0, practiceMinutes = 0, attempted = 0, correct = 0, revision = 0;
+  for (const l of log.lectures || []) {
+    lectureMinutes += l.minutes || 0;
+    if (subjectStats[l.subject]) subjectStats[l.subject].minutes += l.minutes || 0;
+  }
+  for (const p of log.practice || []) {
+    practiceMinutes += p.minutes || 0;
+    if (p.type === 'revision') revision += p.minutes || 0;
+    attempted += p.attempted || 0;
+    correct += p.correct || 0;
+    const stats = subjectStats[p.subject];
+    if (stats) {
+      stats.minutes += p.minutes || 0;
+      stats.attempted += p.attempted || 0;
+      stats.correct += p.correct || 0;
+    }
+  }
+  const measured = (log.lectures || []).some(l => l.minutes != null) || practiceMinutes > 0;
   return {
+    minutes: measured ? lectureMinutes + practiceMinutes : null,
+    lectureMinutes, attempted, correct, revision, subjectStats,
     date: log.date,
     lectures: (log?.lectures || []).length,
     lecturesBySubject,

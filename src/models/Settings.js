@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 const settingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: 'main', unique: true },
+    targetMinutes: { type: Number, min: 0, max: 1440, default: 0 },
     lecturesPerSubject: { type: Number, default: 1, min: 0, max: 10 },
     practiceSessions: { type: Number, default: 3, min: 1, max: 6 },
     // Weights for chapter completion %. They don't need to add up to 100.

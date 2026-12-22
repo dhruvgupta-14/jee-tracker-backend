@@ -6,6 +6,7 @@ import { isDateStr } from '../lib/dates.js';
 const router = Router();
 
 const view = (s) => ({
+  targetMinutes: s.targetMinutes || 0,
   lecturesPerSubject: s.lecturesPerSubject,
   practiceSessions: s.practiceSessions,
   weights: s.weights,
@@ -19,6 +20,7 @@ router.get('/', async (req, res) => {
 
 const weight = z.number().min(0).max(100);
 const schema = z.object({
+  targetMinutes: z.number().int().min(0).max(1440).optional(),
   lecturesPerSubject: z.number().int().min(0).max(10).optional(),
   practiceSessions: z.number().int().min(1).max(6).optional(),
   weights: z
