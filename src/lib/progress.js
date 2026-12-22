@@ -55,6 +55,7 @@ export function chapterView(ch, weights, { detail = false } = {}) {
     lastLectureAt: lastLectureAt(ch),
     stages: Object.fromEntries(STAGES.map((s) => [s, stageView(ch.stages?.[s])])),
     note: ch.note || '',
+    practiceSets: ch.practiceSets || [],
     coreComplete: coreComplete(ch),
     datedNos: (ch.lectures || []).filter((l) => l.done && (l.doneAt || l.doneOn)).map((l) => l.no),
     score: Math.round(100 * doneNos.length / ch.totalLectures),

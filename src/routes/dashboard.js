@@ -1,3 +1,4 @@
+import { withPracticeSets } from './tasks.js';
 import { Router } from 'express';
 import { Chapter, STAGES } from '../models/Chapter.js';
 import { DailyLog } from '../models/DailyLog.js';
@@ -57,6 +58,7 @@ router.get('/', async (req, res) => {
     Comment.find().sort({ createdAt: -1 }).limit(5).lean(),
   ]);
 
+  await withPracticeSets(chapters);
   const byDate = new Map(logs.map((l) => [l.date, daySummary(l)]));
   const targetDate = settings.targetDate || null;
   const daysToTarget = targetDate ? diffDays(today, targetDate) : null;

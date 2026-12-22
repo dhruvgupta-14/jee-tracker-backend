@@ -29,6 +29,9 @@ const fields = z.object({
 });
 
 async function validate(task) {
+  if (task.kind === 'Practice set' && (!task.chapterId || task.lecture)) {
+    throw badRequest('Choose a chapter for this set. Only practice slots can be linked.');
+  }
   if (task.lecture && (!task.chapterId || task.practice)) throw badRequest('Select one lecture');
   if (task.practice && !task.date) throw badRequest('Practice needs a date');
   if (task.chapterId) {
@@ -39,19 +42,38 @@ async function validate(task) {
   }
 }
 
-router.get('/', async (req, res) => {
-  const tasks = await Task.find().sort({ rank: 1, createdAt: 1 }).lean();
+async function listTasks(filter = {}) {
+  const tasks = await Task.find(filter).sort({ rank: 1, createdAt: 1 }).lean();
   const [chs, logs] = await Promise.all([
     Chapter.find({ _id: { $in: tasks.filter(t => t.lecture).map(t => t.chapterId) } }).select('lectures.no lectures.done').lean(),
-    DailyLog.find({ date: { $in: tasks.filter(t => t.practice).map(t => t.date) } }).select('date practice.slot practice.done').lean(),
+    DailyLog.find({ date: { $in: tasks.filter(t => t.practice).map(t => t.date) } }).select('date practice.slot practice.done practice.chapter practice.subject').lean(),
   ]);
   for (const t of tasks) {
     if (t.status === 'dismissed') continue;
     const done = t.lecture ? chs.find(c => String(c._id) === t.chapterId)?.lectures.some(l => l.no === t.lecture && l.done)
-      : t.practice ? logs.find(l => l.date === t.date)?.practice.some(p => p.slot === t.practice && p.done) : null;
+      : t.practice ? logs.find(l => l.date === t.date)?.practice.some(p => p.slot === t.practice && p.done && (!t.chapterId || String(p.chapter) === t.chapterId) && (!t.subject || t.subject === p.subject)) : null;
     if (t.lecture || t.practice) t.status = done ? 'done' : t.status === 'doing' ? 'doing' : 'todo';
   }
-  res.json({ tasks });
+  return tasks;
+}
+
+// Apply assigned sets only to response objects. Existing sheet counts remain intact.
+export async function withPracticeSets(chapters) {
+  const tasks = await listTasks({ kind: 'Practice set', status: { $ne: 'dismissed' },
+    chapterId: { $in: chapters.map(c => String(c._id)) } });
+  for (const chapter of chapters) {
+    const assigned = tasks.filter(t => t.chapterId === String(chapter._id));
+    if (!assigned.length) continue;
+    const done = assigned.filter(t => t.status === 'done').length;
+    chapter.stages.sheet = { ...chapter.stages.sheet, doneCount: done, totalCount: assigned.length,
+      status: done === assigned.length ? 'done' : assigned.some(t => t.status !== 'todo') ? 'doing' : 'todo' };
+    chapter.practiceSets = assigned.map(t => ({ id: t._id, title: t.title, status: t.status }));
+  }
+  return chapters;
+}
+
+router.get('/', async (req, res) => {
+  res.json({ tasks: await listTasks() });
 });
 
 router.post('/', async (req, res) => {

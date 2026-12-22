@@ -1,3 +1,4 @@
+import { withPracticeSets } from './tasks.js';
 import mongoose from 'mongoose';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -23,7 +24,8 @@ async function loadChapter(id, session = null) {
 async function respond(res, ch) {
   res.locals.changeLabel ||= ch.name;
   const settings = await getSettings();
-  res.json({ chapter: chapterView(ch.toObject(), settings.weights, { detail: true }) });
+  const [view] = await withPracticeSets([ch.toObject()]);
+  res.json({ chapter: chapterView(view, settings.weights, { detail: true }) });
 }
 
 // List all chapters (summary view).
@@ -34,6 +36,7 @@ router.get('/', async (req, res) => {
     Chapter.find(filter).sort({ classLevel: 1, subject: 1, order: 1 }).lean(),
     getSettings(),
   ]);
+  await withPracticeSets(chapters);
   res.json({ chapters: chapters.map((c) => chapterView(c, settings.weights)) });
 });
 
