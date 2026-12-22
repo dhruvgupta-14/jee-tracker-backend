@@ -2,6 +2,7 @@ import { Change } from './models/Change.js';
 import { User } from './models/User.js';
 import schedule from './routes/schedule.js';
 import tasks from './routes/tasks.js';
+import reviews from './routes/reviews.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -58,6 +59,7 @@ export function createApp() {
   });
 
   // Logged in
+  app.use('/api/reviews', requireAuth, reviews);
   app.use('/api/tasks', requireAuth, tasks);
   app.use('/api/schedule', requireAuth, schedule);
   app.use('/api/chapters', requireAuth, chapterRoutes);
