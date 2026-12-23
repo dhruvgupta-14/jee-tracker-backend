@@ -129,7 +129,7 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   assert.equal(chapters.length,42);
   const ch = chapters.find(c=>c.id===ionic.chapterId);
   const path = '/chapters/'+ch.id;
-  const baseline = {updatedAt:ch.updatedAt,numbers:[1],stages:{sheet:'done'}};
+  const baseline = {updatedAt:ch.updatedAt,numbers:[1],stages:{shortNotes:'doing'}};
   await request(path+'/baseline','PUT',baseline);
   await request(path+'/baseline','PUT',baseline,400);
   assert.equal((await request('/dashboard')).today.lectures,0);
@@ -158,6 +158,13 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   assert.equal((await request(path)).chapter.practiceSets[0].status,'done');
   await request('/daily/'+today+'/practice/1','PUT',{done:false});
   assert.equal((await request(path)).chapter.stages.sheet.status,'todo');
+  await request(path+'/stages/sheet','PUT',{status:'done'});
+  assert.equal((await request(path)).chapter.stages.sheet.status,'done');
+  await request(path+'/stages/pyqMain','PUT',{status:'doing'});
+  const updated = (await request(path+'/stages/pyqAdvanced','PUT',{status:'done'})).chapter;
+  assert.equal(updated.stages.pyqMain.status,'doing');
+  assert.equal(updated.stages.pyqAdvanced.status,'done');
+  assert.equal(updated.stages.pyq.status,'todo');
   await request('/tasks/'+setTask._id,'PUT',{status:'dismissed'});
   assert.equal((await request(path)).chapter.stages.sheet.status,'done');
   await request('/daily/'+today+'/practice/1','PUT',{done:true});

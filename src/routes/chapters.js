@@ -114,7 +114,7 @@ router.put('/:id/lectures/:no', requireEditor, async (req, res) => {
   await respond(res, ch);
 });
 
-// Update a stage: class notes / sheet / pyq / short notes.
+// New practice updates take precedence over older assigned sets.
 const stageSchema = z.object({
   status: z.enum(STAGE_STATUS).optional(),
   doneCount: z.number().int().min(0).max(100000).optional(),
@@ -126,6 +126,7 @@ router.put('/:id/stages/:stage', requireEditor, async (req, res) => {
   if (!STAGES.includes(stage)) throw badRequest(`Stage must be one of ${STAGES.join(', ')}`);
   const body = stageSchema.parse(req.body);
   const ch = await loadChapter(req.params.id);
+  if (stage === 'sheet' && body.status) ch.manualPractice = true;
   const st = ch.stages[stage];
 
   if (body.doneCount !== undefined) st.doneCount = body.doneCount;
@@ -173,8 +174,10 @@ router.put('/:id/baseline', requireEditor, async (req, res) => {
       ch.stages[key].updatedAt = new Date();
     }
   }
+  const changes = { lectures: ch.lectures, stages: ch.stages };
+  if (stages.sheet) changes.manualPractice = true;
   const saved = await Chapter.findOneAndUpdate({ _id: ch._id, updatedAt: ch.updatedAt },
-    { $set: { lectures: ch.lectures, stages: ch.stages }, $inc: { __v: 1 } },
+    { $set: changes, $inc: { __v: 1 } },
     { returnDocument: 'after', runValidators: true });
   if (!saved) throw badRequest('Progress changed. Refresh before editing.');
   await respond(res, saved);

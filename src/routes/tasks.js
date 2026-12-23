@@ -63,7 +63,7 @@ export async function withPracticeSets(chapters) {
     chapterId: { $in: chapters.map(c => String(c._id)) } });
   for (const chapter of chapters) {
     const assigned = tasks.filter(t => t.chapterId === String(chapter._id));
-    if (!assigned.length) continue;
+    if (!assigned.length || chapter.manualPractice) continue;
     const done = assigned.filter(t => t.status === 'done').length;
     chapter.stages.sheet = { ...chapter.stages.sheet, doneCount: done, totalCount: assigned.length,
       status: done === assigned.length ? 'done' : assigned.some(t => t.status !== 'todo') ? 'doing' : 'todo' };

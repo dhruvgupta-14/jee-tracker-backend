@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const STAGES = ['classNotes', 'sheet', 'pyq', 'shortNotes'];
+export const STAGES = ['classNotes', 'sheet', 'pyq', 'shortNotes', 'pyqMain', 'pyqAdvanced'];
 export const STAGE_STATUS = ['todo', 'doing', 'done'];
 
 const lectureSchema = new mongoose.Schema(
@@ -40,7 +40,10 @@ const chapterSchema = new mongoose.Schema(
     // Work may have started before the first lecture was logged.
     started: { type: Boolean, default: false },
     lectures: { type: [lectureSchema], default: [] },
+    manualPractice: { type: Boolean, default: false },
     stages: {
+      pyqMain: { type: stageSchema, default: () => ({}) },
+      pyqAdvanced: { type: stageSchema, default: () => ({}) },
       classNotes: { type: stageSchema, default: () => ({}) },
       sheet: { type: stageSchema, default: () => ({}) },
       pyq: { type: stageSchema, default: () => ({}) },
