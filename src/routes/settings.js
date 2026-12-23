@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { Settings, getSettings } from '../models/Settings.js';
+import { requireMentor } from '../middleware/auth.js';
 import { isDateStr } from '../lib/dates.js';
 
 const router = Router();
 
 const view = (s) => ({
+  guidance: s.guidance || '',
   targetMinutes: s.targetMinutes || 0,
   lecturesPerSubject: s.lecturesPerSubject,
   practiceSessions: s.practiceSessions,
@@ -28,6 +30,15 @@ const schema = z.object({
     .optional(),
   targetDate: z.union([z.string().refine(isDateStr, 'Date must be YYYY-MM-DD'), z.literal('')]).optional(),
   restDay: z.number().int().min(0).max(6).nullable().optional(),
+});
+
+router.put('/guidance', requireMentor, async (req, res) => {
+  const { guidance } = z.object({ guidance: z.string().trim().max(500) }).parse(req.body);
+  const settings = await Settings.findOneAndUpdate(
+    { key: 'main' }, { $set: { guidance } }, { upsert: true, returnDocument: 'after', runValidators: true },
+  ).lean();
+  res.locals.changeLabel = guidance ? 'Mentor message' : 'Cleared mentor message';
+  res.json({ settings: view(settings) });
 });
 
 // Both accounts can change plan settings.

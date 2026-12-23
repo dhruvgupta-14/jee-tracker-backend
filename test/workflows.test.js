@@ -120,9 +120,9 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   const student = await login('STUDENT');
   token = await login('VIEWER');
   const today = todayStr();
-  const monday = addDays(today,-((weekday(today)+6)%7));
-  const review = {wins:'Notes', obstacles:'Practice',priorities:'Physics', message:'Good week'};
-  await request('/reviews/'+monday,'PUT',review);
+  await request('/settings/guidance','PUT',{guidance:'Focus on revision'});
+  await request('/settings/guidance','PUT',{guidance:'a'.repeat(501)},400);
+  await request('/settings','PUT',{targetMinutes:330,restDay:null,targetDate:'2027-03-31'});
   const plan = await request('/schedule');
   const ionic = plan.rows.find(r => r.live && r.no===1);
   const {chapters} = await request('/chapters');
@@ -146,8 +146,12 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   assert.equal(logged.done, true);
   assert.equal(logged.date, today);
   token = student;
-  await request('/reviews/'+monday,'PUT',review,403);
-  assert.equal((await request('/reviews')).reviews[0].message,'Good week');
+  await request('/settings/guidance','PUT',{guidance:'Changed'},403);
+  await request('/settings','PUT',{guidance:'Changed',targetMinutes:360});
+  const settings = (await request('/settings')).settings;
+  assert.equal(settings.guidance,'Focus on revision');
+  assert.equal(settings.targetMinutes,360);
+  assert.equal(settings.targetDate,'2027-03-31');
   assert.equal((await request('/tasks')).tasks[0].status,'done');
   await request(path+'/lectures/2','PUT',{date:today,minutes:45});
   await request(path+'/lectures/2','PUT',{done:true,date:today});
