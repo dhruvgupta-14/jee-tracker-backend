@@ -15,30 +15,79 @@ Object.assign(process.env, {
 const { createApp } = await import('../src/app.js');
 const { bootstrap } = await import('../src/lib/bootstrap.js');
 const { todayStr, addDays, weekday } = await import('../src/lib/dates.js');
-const { changesFor, scheduleRows } = await import('../src/routes/schedule.js');
+const { scheduleRows } = await import('../src/routes/schedule.js');
 const { daySummary } = await import('../src/routes/daily.js');
 const { SYLLABUS } = await import('../src/data/syllabus.js');
 
-const rows = scheduleRows(SYLLABUS.map(c => ({ ...c, _id: c.key, lectures: [] })));
-test('schedule has 225 proposals, a previous class, and all 12 unique live lessons', () => {
-  assert.equal(rows.length, 226);
-  assert.equal(new Set(rows.map(r => r.id)).size,226);
+const chapter = (name, lectures = []) => {
+  const c = SYLLABUS.find(c => c.name.startsWith(name));
+  return { ...c, _id: c.key, lectures };
+};
+const watched = (no, doneOn = null) => ({ no, done: true, doneOn });
+const forDay = (rows, date, subject) => rows.filter(r => r.date === date && r.subject === subject).map(r => r.no);
+
+test('the entire syllabus is projected once, preserving all 12 provider dates and numbers', () => {
+  const rows = scheduleRows(SYLLABUS.map(c => chapter(c.name)), '2026-12-22');
+  assert.equal(rows.length, 414);
+  assert.equal(new Set(rows.map(r => r.id)).size, 414);
   const live = rows.filter(r => r.live);
-  assert.equal(live.length,12);
-  assert.equal(live[5].live.providerLesson,7);
-  assert.equal(live[5].no,6);
-  assert.equal(live.at(-1).date,'2027-01-15');
-  assert.equal(rows.filter(r=>r.date==='2026-12-22').length,3);
+  assert.equal(live.length, 12);
+  assert.equal(live[0].needsConfirmation, true);
+  assert.equal(live[0].date, null);
+  assert.equal(live[5].live.providerLesson, 7);
+  assert.equal(live[5].no, 6);
+  assert.equal(live.at(-1).date, '2027-01-15');
+  assert.ok(live.slice(1).every(r => r.date === r.original));
+  const planned = rows.filter(r => r.date);
+  assert.equal(new Set(planned.map(r => r.subject + r.date)).size, planned.length);
 });
 
-test('shifting a recording preserves live dates and rejects live moves', () => {
-  const today = '2026-12-22';
-  const recording = rows.find(r=>r.subject==='chemistry' && r.date===today);
-  const input = { mode:'move', id:recording.id, date:'2026-12-23' };
-  const changed = changesFor({rows, restDay:null},input,today);
-  assert.equal(changed[0].date,'2026-12-24');
-  assert.ok(changed.every(c => !rows.some(r => r.live && r.original===c.date)));
-  assert.throws(() => changesFor({rows},{...input,id:rows.find(r=>r.live && r.date===input.date).id},today));
+test('extra Maths, missed Physics, edits and undated work change the next available slot independently', () => {
+  const yesterday = '2026-12-22', today = '2026-12-23', tomorrow = '2026-12-24';
+  const trig = chapter('Trigonometric', [watched(1), watched(2,yesterday), watched(3,yesterday)]);
+  const com = chapter('Center of Mass', [1,2,3,4].map(n => watched(n)));
+  const build = () => scheduleRows([trig,com], today);
+  const rows = build();
+  assert.deepEqual(forDay(rows,yesterday,'maths'), [2,3]);
+  assert.deepEqual(forDay(rows,yesterday,'physics'), []);
+  assert.deepEqual(forDay(rows,today,'maths'), [4]);
+  assert.deepEqual(forDay(rows,tomorrow,'maths'), [5]);
+  assert.deepEqual(forDay(rows,today,'physics'), [5]);
+  assert.deepEqual(forDay(rows,tomorrow,'physics'), [6]);
+  assert.ok(rows.filter(r => r.done && !r.doneOn).every(r => r.date === null));
+  trig.lectures[1].done = false;
+  assert.deepEqual(forDay(build(),today,'maths'), [2]);
+  trig.lectures.push(watched(4,today), watched(6,today));
+  assert.deepEqual(forDay(build(),today,'maths'), [4,6]);
+  assert.deepEqual(forDay(build(),tomorrow,'maths'), [2]);
+  trig.lectures[1].done = true;
+  assert.deepEqual(forDay(build(),tomorrow,'maths'), [5]);
+});
+
+test('finish a chapter, cross a rest day and stop when the subject is done', () => {
+  const first = chapter('Basic Motion', [watched(1),watched(2,'2026-12-26')]);
+  const next = chapter('Newton');
+  const rows = scheduleRows([next,first], '2026-12-26', 0);
+  assert.equal(rows.find(r => !r.done).chapterId, next._id);
+  assert.equal(rows.find(r => !r.done).date, '2026-12-28');
+  assert.ok(scheduleRows([first], '2026-12-27').every(r => r.done));
+});
+
+test('missed Ionic recordings use free Chemistry days, leaving live dates fixed even on rest days', () => {
+  const ionic = chapter('Ionic', [watched(1)]);
+  const bonding = chapter('Chemical Bonding');
+  const plan = () => scheduleRows([ionic,bonding], '2026-12-24', 5);
+  const rows = plan();
+  const recording = rows.find(r => r.live && r.no === 2);
+  assert.equal(recording.original, '2026-12-23');
+  assert.equal(recording.date, '2026-12-24');
+  assert.deepEqual(forDay(rows,'2026-12-25','chemistry'), [3]);
+  assert.equal(rows.find(r => !r.live).date, '2026-12-26');
+  ionic.lectures.push(watched(2,'2026-12-24'));
+  assert.deepEqual(forDay(plan(),'2026-12-24','chemistry'), [2]);
+  assert.equal(plan().find(r => r.no === 2 && r.live).original, '2026-12-23');
+  ionic.lectures[0].done = false;
+  assert.equal(plan().find(r => r.live && r.no === 1).date, '2026-12-26');
 });
 test('unknown lecture time does not create a zero hour data point', () => {
   assert.equal(daySummary({date:'2026-12-21',lectures:[{subject:'physics'}]}).minutes,null);
@@ -85,17 +134,17 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   await request(path+'/baseline','PUT',baseline,400);
   assert.equal((await request('/dashboard')).today.lectures,0);
   assert.equal((await request('/dashboard')).overall.doneLectures,1);
-  const scheduled = plan.rows.find(r=>!r.live);
-  const change = {id:scheduled.id, version:0, mode:'skip', date:'',preview:true};
-  await request('/schedule','PUT',change);
-  assert.equal((await request('/schedule')).version,0);
-  await request('/schedule','PUT',{...change, preview:false});
-  assert.equal((await request('/schedule')).rows.find(r=>r.id===scheduled.id).date,'');
-  await request('/schedule','PUT',change,400);
+  const confirmed = (await request('/schedule')).rows.find(r => r.id === ionic.id);
+  assert.equal(confirmed.done, true);
+  assert.equal(confirmed.date, null);
+  await request('/schedule','PUT',{mode:'skip'},404);
   const task = (await request('/tasks','POST',{title:'Ionic',date:today,subject:'chemistry',chapterId:ch.id,lecture:2},201)).task;
   assert.equal(task.mentor,true);
   await request(path+'/lectures/2','PUT',{done:true,date:addDays(today,1)},400);
   await request(path+'/lectures/2','PUT',{done:true,date:today,minutes:35});
+  const logged = (await request('/schedule')).rows.find(r => r.live && r.no === 2);
+  assert.equal(logged.done, true);
+  assert.equal(logged.date, today);
   token = student;
   await request('/reviews/'+monday,'PUT',review,403);
   assert.equal((await request('/reviews')).reviews[0].message,'Good week');
@@ -117,6 +166,9 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   assert.equal(days[0].subjectStats.chemistry.correct,9);
   await request(path+'/lectures/2','PUT',{done:false});
   assert.equal((await request('/daily/'+today)).day.lectures.length,0);
+  const undone = (await request('/schedule')).rows.find(r => r.id === logged.id);
+  assert.equal(undone.done, false);
+  assert.ok(undone.date >= today);
   assert.equal((await request('/tasks')).tasks[0].status,'todo');
   const study = '/study/'+ch.id;
   const entry = {kind:'Mistake',date:today,attempted:0,correct:0,skipped:0,year:null,reference:'Q3',confidence:'Low'};

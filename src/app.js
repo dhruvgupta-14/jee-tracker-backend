@@ -46,7 +46,7 @@ export function createApp() {
       const send = res.json.bind(res);
       // Wait before clients refresh history. Never retry a saved edit if logging fails.
       res.json = async data => {
-        if (!req.user || res.statusCode >= 300 || res.locals.preview) return send(data);
+        if (!req.user || res.statusCode >= 300) return send(data);
         try {
           await Change.create({ actor: req.user.name, role: req.user.role, method: req.method,
             path: req.originalUrl.split('?')[0], label: res.locals.changeLabel });

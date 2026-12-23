@@ -54,14 +54,14 @@ Marking a lecture done in the app also adds it to that day's log. Earlier work e
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET, PUT | `/api/schedule` | Shared plan and versioned preview, move, swap or skip |
+| GET | `/api/schedule` | Actual study dates and a rolling Class 11 lecture plan |
 | PUT | `/api/chapters/:id/baseline` | Correct undated work while protecting dated lectures |
 | GET, POST, PUT | `/api/tasks`, `/api/tasks/:id` | To-dos, doubts, revision and assigned sets |
 | GET, PUT | `/api/reviews`, `/api/reviews/:week` | Monday-based reviews, mentor writes only |
 | GET | `/api/changes` | Recent edits by account |
 | GET, POST, PUT, DELETE | `/api/study/:chapter`, `/:id`, `/:id/retry` | Chapter study history and retries |
 
-The schedule file contains the supplied dates for Class 11. Source lesson numbers and tracker slots are separate. No progress is imported on startup. The schedule offers a confirmation for the first Ionic lesson. Core completion requires all lectures, practice and short notes. When active practice sets exist for a chapter, their completion replaces the manual practice indicator until those sets are dismissed.
+The schedule uses each chapter's lecture history and syllabus order. Dated completions appear on the study date. Undated completions have a null date. Each subject gets one suggestion per available day from today, skipping rest days and today's completed subjects. Live classes keep their supplied dates and missed classes get the next free Chemistry slot as a recording. Only the start date and live course are read from the December proposal. Older manual moves are ignored. Source lesson numbers and tracker slots are separate. No progress is imported on startup. The schedule offers a confirmation for the first Ionic lesson. Core completion requires all lectures, practice and short notes. When active practice sets exist for a chapter, their completion replaces the manual practice indicator until those sets are dismissed.
 
 Use a MongoDB replica set for atomic lecture and day updates. A standalone development instance performs these writes separately. Study time is recorded in minutes. Unmeasured lectures do not add time. Change history stores the actor and a label, not a recoverable copy of each record.
 
