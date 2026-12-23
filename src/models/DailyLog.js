@@ -1,4 +1,16 @@
 import mongoose from 'mongoose';
+import { SUBJECTS } from '../data/syllabus.js';
+
+export const SESSION_TYPES = ['lecture', 'practice', 'revision', 'test', 'other'];
+export const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const sessionSchema = new mongoose.Schema({
+  start: { type: String, required: true, match: CLOCK_TIME },
+  end: { type: String, required: true, match: CLOCK_TIME },
+  subject: { type: String, required: true, enum: SUBJECTS },
+  topic: { type: String, required: true, trim: true, maxlength: 160 },
+  type: { type: String, required: true, enum: SESSION_TYPES },
+});
 
 export const PRACTICE_TYPES = ['sheet', 'dpp', 'homework', 'module', 'pyq', 'revision', 'shortNotes', 'other'];
 
@@ -32,6 +44,7 @@ const practiceSchema = new mongoose.Schema(
 const dailyLogSchema = new mongoose.Schema(
   {
     date: { type: String, required: true, unique: true }, // 'YYYY-MM-DD'
+    sessions: { type: [sessionSchema], default: [] },
     lectures: { type: [lectureEntrySchema], default: [] },
     practice: { type: [practiceSchema], default: [] },
     dayNote: { type: String, default: '' },

@@ -16,7 +16,7 @@ const PACE_WINDOW = 14; // days used to measure current pace
 const HEATMAP_DAYS = 140;
 
 function isActive(d) {
-  return d && (d.lectures > 0 || d.practiceDone > 0);
+  return d && (d.lectures > 0 || d.practiceDone > 0 || d.sessionCount > 0);
 }
 
 function computeStreaks(byDate, today, restDay) {
@@ -138,6 +138,7 @@ router.get('/', async (req, res) => {
     lecturesBySubject: t?.lecturesBySubject || Object.fromEntries(SUBJECTS.map((s) => [s, 0])),
     lectures: t?.lectures || 0,
     practiceDone: t?.practiceDone || 0,
+    minutes: t?.minutes ?? null,
     practiceMinutes: t?.practiceMinutes || 0,
     lecturesTarget: settings.lecturesPerSubject * SUBJECTS.length,
     lecturesPerSubject: settings.lecturesPerSubject,
@@ -150,7 +151,7 @@ router.get('/', async (req, res) => {
   const heatmap = [];
   for (let d = start; d <= today; d = addDays(d, 1)) {
     const s = byDate.get(d);
-    heatmap.push({ date: d, lectures: s?.lectures || 0, practice: s?.practiceDone || 0 });
+    heatmap.push({ date: d, lectures: s?.lectures || 0, practice: s?.practiceDone || 0, sessions: s?.sessionCount || 0, minutes: s?.minutes ?? null });
   }
 
   // ----- Last 7 days -----
@@ -163,6 +164,7 @@ router.get('/', async (req, res) => {
       lecturesBySubject: s?.lecturesBySubject || Object.fromEntries(SUBJECTS.map((x) => [x, 0])),
       lectures: s?.lectures || 0,
       practiceDone: s?.practiceDone || 0,
+      minutes: s?.minutes ?? null,
       practiceMinutes: s?.practiceMinutes || 0,
       hasNote: Boolean(s?.hasNote),
     });

@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { DailyLog, PRACTICE_TYPES } from '../models/DailyLog.js';
+import { DailyLog, PRACTICE_TYPES, SESSION_TYPES, CLOCK_TIME } from '../models/DailyLog.js';
 import { Chapter } from '../models/Chapter.js';
 import { getSettings } from '../models/Settings.js';
 import { requireEditor } from '../middleware/auth.js';
 import { isDateStr, todayStr } from '../lib/dates.js';
-import { badRequest } from '../lib/errors.js';
+import { badRequest, notFound } from '../lib/errors.js';
 import { SUBJECTS, syllabusFilter } from '../data/syllabus.js';
 
 const router = Router();
@@ -16,10 +16,18 @@ function checkDate(date) {
   return date;
 }
 
+function clockMinutes(time) {
+  const [hour, minute] = time.split(':').map(Number);
+  return hour * 60 + minute;
+}
+
+const duration = s => clockMinutes(s.end) - clockMinutes(s.start);
+
 export function daySummary(log) {
   const lecturesBySubject = Object.fromEntries(SUBJECTS.map((s) => [s, 0]));
   for (const l of log?.lectures || []) lecturesBySubject[l.subject] = (lecturesBySubject[l.subject] || 0) + 1;
-  const practiceDone = (log?.practice || []).filter((p) => p.done).length;
+  const sessions = log.sessions || [];
+  let practiceDone = (log?.practice || []).filter((p) => p.done).length;
   const subjectStats = Object.fromEntries(SUBJECTS.map(s => [s, { minutes: 0, attempted: 0, correct: 0 }]));
   let lectureMinutes = 0, practiceMinutes = 0, attempted = 0, correct = 0, revision = 0;
   for (const l of log.lectures || []) {
@@ -38,9 +46,28 @@ export function daySummary(log) {
       stats.correct += p.correct || 0;
     }
   }
+  // Previously logged minutes have no time range. Keep them as a fallback
+  // on days with no timed sessions, so the same work cannot be added twice.
   const measured = (log.lectures || []).some(l => l.minutes != null) || practiceMinutes > 0;
+  const legacyMinutes = measured ? lectureMinutes + practiceMinutes : null;
+  let minutes = legacyMinutes;
+  if (sessions.length) {
+    minutes = lectureMinutes = practiceMinutes = revision = practiceDone = 0;
+    for (const stats of Object.values(subjectStats)) stats.minutes = 0;
+    for (const s of sessions) {
+      const elapsed = duration(s);
+      minutes += elapsed;
+      subjectStats[s.subject].minutes += elapsed;
+      if (s.type === 'lecture') lectureMinutes += elapsed;
+      if (s.type === 'revision') revision += elapsed;
+      if (s.type === 'practice') {
+        practiceDone++;
+        practiceMinutes += elapsed;
+      }
+    }
+  }
   return {
-    minutes: measured ? lectureMinutes + practiceMinutes : null,
+    minutes, legacyMinutes, sessionCount: sessions.length,
     lectureMinutes, attempted, correct, revision, subjectStats,
     date: log.date,
     lectures: (log?.lectures || []).length,
@@ -53,6 +80,7 @@ export function daySummary(log) {
 
 async function fullDay(date) {
   const [log, settings] = await Promise.all([DailyLog.findOne({ date }).lean(), getSettings()]);
+  const summary = daySummary(log || { date });
   const ids = [
     ...(log?.lectures || []).map((l) => l.chapter),
     ...(log?.practice || []).map((p) => p.chapter).filter(Boolean),
@@ -89,8 +117,14 @@ async function fullDay(date) {
       minutes: l.minutes ?? null,
     })),
     practice,
-    lectureMinutes: (log?.lectures || []).reduce((sum, l) => sum + (l.minutes || 0), 0),
-    practiceMinutes: (log?.practice || []).reduce((sum, p) => sum + p.minutes, 0),
+    sessions: (log?.sessions || []).map(s => ({
+      id: String(s._id), subject: s.subject, topic: s.topic, type: s.type,
+      start: s.start, end: s.end, minutes: duration(s),
+    })).sort((a,b) => a.start.localeCompare(b.start)),
+    minutes: summary.minutes,
+    legacyMinutes: summary.legacyMinutes,
+    lectureMinutes: summary.lectureMinutes,
+    practiceMinutes: summary.practiceMinutes,
     dayNote: log?.dayNote || '',
     targets: { lecturesPerSubject: settings.lecturesPerSubject, practiceSessions: settings.practiceSessions },
   };
@@ -112,6 +146,42 @@ router.get('/', async (req, res) => {
 router.get('/:date', async (req, res) => {
   res.json({ day: await fullDay(checkDate(req.params.date)) });
 });
+
+const sessionInput = z.object({
+  start: z.string().regex(CLOCK_TIME, 'Use HH:mm'),
+  end: z.string().regex(CLOCK_TIME, 'Use HH:mm'),
+  subject: z.enum(SUBJECTS),
+  topic: z.string().trim().min(1, 'Enter a topic').max(160),
+  type: z.enum(SESSION_TYPES),
+}).refine(s => s.end > s.start, 'End time must be after start time on the same day');
+
+async function writeSession(req, res) {
+  const date = checkDate(req.params.date);
+  const log = (await DailyLog.findOne({ date })) || new DailyLog({ date });
+  const { id } = req.params;
+  const existing = id && log.sessions.id(id);
+  if (id && !existing) throw notFound('Session not found');
+
+  if (req.method === 'DELETE') {
+    existing.deleteOne();
+  } else {
+    const input = sessionInput.parse(req.body);
+    if (log.sessions.some(s => s !== existing && s.start < input.end && input.start < s.end)) {
+      throw badRequest('This time overlaps another study session');
+    }
+    if (existing) existing.set(input);
+    else log.sessions.push(input);
+  }
+
+  // DailyLog optimistic concurrency protects the overlap check across accounts.
+  await log.save();
+  res.locals.changeLabel = 'Study session · ' + date;
+  res.status(id ? 200 : 201).json({ day: await fullDay(date) });
+}
+
+router.post('/:date/sessions', requireEditor, writeSession);
+router.put('/:date/sessions/:id', requireEditor, writeSession);
+router.delete('/:date/sessions/:id', requireEditor, writeSession);
 
 const practiceSchema = z.object({
   done: z.boolean().optional(),

@@ -44,9 +44,13 @@ Atlas → create a free **M0** cluster → Database Access: add a user → Netwo
 | PUT | `/api/chapters/:id/stages/:stage` `{status?, doneCount?, totalCount?}` | either account |
 | PUT | `/api/chapters/:id/note` `{note}` | either account |
 | GET | `/api/daily?from&to`, `/api/daily/:date` | logged in |
+| POST | `/api/daily/:date/sessions` | either account |
+| PUT, DELETE | `/api/daily/:date/sessions/:id` | either account |
 | PUT | `/api/daily/:date/practice/:slot`, `/api/daily/:date/note` | either account |
 | GET/POST/DELETE | `/api/comments` | logged in |
 | GET/PUT | `/api/settings` | logged in |
+
+Study sessions use start and end times in HH:mm on one study date, subject, topic and type (lecture, practice, revision, test or other). The server calculates duration and rejects overlapping entries. Session dates cannot be in the future. Sessions never change lecture completion. Timed sessions supply the day's total, subject breakdown and practice count. Days without sessions retain the older lecture and practice data.
 
 Marking a lecture done in the app also adds it to that day's log. Earlier work entered without a known date counts toward the syllabus only. Chapter lists and dashboard totals use the current syllabus keys.
 
