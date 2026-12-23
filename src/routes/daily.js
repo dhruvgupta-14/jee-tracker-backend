@@ -143,6 +143,19 @@ router.get('/', async (req, res) => {
   res.json({ days: logs.map(daySummary) });
 });
 
+// Analytics measures only recorded time intervals, including on dates with legacy minutes.
+router.get('/sessions', async (req, res) => {
+  const from = checkDate(req.query.from);
+  const to = checkDate(req.query.to);
+  if (from > to) throw badRequest('Start date must be on or before the end date');
+  const logs = await DailyLog.find({ date: { $gte: from, $lte: to }, 'sessions.0': { $exists: true } })
+    .select('date sessions.start sessions.end sessions.subject sessions.type')
+    .sort({ date: 1 }).lean();
+  res.json({ sessions: logs.flatMap(log => log.sessions.map(s => ({
+    date: log.date, subject: s.subject, type: s.type, minutes: duration(s),
+  }))) });
+});
+
 router.get('/:date', async (req, res) => {
   res.json({ day: await fullDay(checkDate(req.params.date)) });
 });

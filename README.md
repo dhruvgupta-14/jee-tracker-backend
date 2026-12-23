@@ -44,6 +44,7 @@ Atlas → create a free **M0** cluster → Database Access: add a user → Netwo
 | PUT | `/api/chapters/:id/stages/:stage` `{status?, doneCount?, totalCount?}` | either account |
 | PUT | `/api/chapters/:id/note` `{note}` | either account |
 | GET | `/api/daily?from&to`, `/api/daily/:date` | logged in |
+| GET | `/api/daily/sessions?from&to` | Timed sessions for Analytics, inclusive dates, either account |
 | POST | `/api/daily/:date/sessions` | either account |
 | PUT, DELETE | `/api/daily/:date/sessions/:id` | either account |
 | PUT | `/api/daily/:date/practice/:slot`, `/api/daily/:date/note` | either account |

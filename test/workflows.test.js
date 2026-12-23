@@ -171,6 +171,13 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   assert.ok(undone.date >= today);
   assert.equal((await request('/tasks')).tasks[0].status,'todo');
   const sessions = '/daily/'+today+'/sessions';
+  const analytics = (from, to) => '/daily/sessions?from='+from+'&to='+to;
+  const range = analytics(today,today);
+  const yesterday = addDays(today,-1);
+  assert.deepEqual((await request(range)).sessions, []);
+  await request(analytics(today,yesterday),'GET',undefined,400);
+  await request(analytics('invalid',today),'GET',undefined,400);
+  await request(analytics(today,addDays(today,1)),'GET',undefined,400);
   const lecture = {subject:'maths',topic:'Trigonometry',type:'lecture',start:'08:00',end:'09:30'};
   const practice = {subject:'physics',topic:'Centre of mass',type:'practice',start:'10:00',end:'11:15'};
   for (const patch of [{end:'08:00'}, {end:'07:50'}, {start:'25:00'}, {end:'08:60'}, {topic:' '},
@@ -182,6 +189,11 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   const first = (await request(sessions,'POST',practice,201)).day.sessions[0];
   const saved = (await request(sessions,'POST',{...lecture,minutes:1234},201)).day;
   assert.equal(saved.minutes,165);
+  assert.deepEqual((await request(range)).sessions, [
+    {date:today,subject:'physics',type:'practice',minutes:75},
+    {date:today,subject:'maths',type:'lecture',minutes:90},
+  ]);
+  assert.deepEqual((await request(analytics(yesterday,yesterday))).sessions, []);
   assert.deepEqual(saved.sessions.map(s => [s.start,s.minutes]),[['08:00',90],['10:00',75]]);
   assert.equal(saved.lectures.length,0);
   assert.deepEqual((await request('/schedule')).rows,before);
@@ -200,12 +212,14 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   token = await login('VIEWER');
   const edited = await request(sessions+'/'+first.id,'PUT',{...practice,start:'09:30',type:'revision'});
   assert.equal(edited.day.minutes,195);
+  assert.equal((await request(analytics(yesterday,today))).sessions.find(s=>s.type==='revision').minutes,105);
   assert.equal((await readStats()).revision,105);
   assert.equal((await request('/dashboard')).today.minutes,195);
   await request(sessions+'/'+first.id,'DELETE');
   await request(sessions+'/'+first.id,'DELETE',undefined,404);
   await request(sessions+'/'+saved.sessions[0].id,'DELETE');
   assert.equal((await readStats()).minutes,20);
+  assert.deepEqual((await request(range)).sessions, []);
   await request('/daily/'+today+'/practice/1','PUT',{done:false});
   await request(sessions,'POST',{...practice,type:'test'},201);
   const dashboard = await request('/dashboard');
