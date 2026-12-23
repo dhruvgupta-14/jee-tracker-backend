@@ -2,7 +2,7 @@
 
 Node.js + Express + MongoDB API for the JEE prep tracker.
 
-- **Two accounts** are configured through the environment. The student and mentor can both edit progress. The mentor can publish weekly reviews. The existing `viewer` role and `VIEWER_*` variables identify the mentor for compatibility. There is no sign-up.
+- **Two accounts** are configured through the environment. The student and mentor can both edit progress. The mentor can publish one shared message on To-do. The existing `viewer` role and `VIEWER_*` variables identify the mentor for compatibility. There is no sign-up.
 - **Class 11 syllabus** (42 chapters, 414 lectures) is loaded automatically from `src/data/syllabus.js`.
 
 ## Run locally
@@ -62,11 +62,13 @@ Marking a lecture done in the app also adds it to that day's log. Earlier work e
 | GET | `/api/schedule` | Actual study dates and a rolling Class 11 lecture plan |
 | PUT | `/api/chapters/:id/baseline` | Correct undated work while protecting dated lectures |
 | GET, POST, PUT | `/api/tasks`, `/api/tasks/:id` | To-dos, doubts, revision and assigned sets |
-| GET, PUT | `/api/reviews`, `/api/reviews/:week` | Monday-based reviews, mentor writes only |
+| PUT | `/api/settings/guidance` | Mentor message, up to 500 characters. Send an empty message to clear it. |
 | GET | `/api/changes` | Recent edits by account |
 | GET, POST, PUT, DELETE | `/api/study/:chapter`, `/:id`, `/:id/retry` | Chapter study history and retries |
 
-The schedule uses each chapter's lecture history and syllabus order. Dated completions appear on the study date. Undated completions have a null date. Each subject gets one suggestion per available day from today, skipping rest days and today's completed subjects. Live classes keep their supplied dates and missed classes get the next free Chemistry slot as a recording. Only the start date and live course are read from the December proposal. Older manual moves are ignored. Source lesson numbers and tracker slots are separate. No progress is imported on startup. The schedule offers a confirmation for the first Ionic lesson. Core completion requires all lectures, practice and short notes. When active practice sets exist for a chapter, their completion replaces the manual practice indicator until those sets are dismissed.
+The schedule uses each chapter's lecture history and syllabus order. Dated completions appear on the study date. Undated completions have a null date. Each subject gets one suggestion per available day from today, skipping rest days and today's completed subjects. Live classes keep their supplied dates and missed classes get the next free Chemistry slot as a recording. Only the start date and live course are read from the December proposal. Older manual moves are ignored. Source lesson numbers and tracker slots are separate. No progress is imported on startup. The schedule offers a confirmation for the first Ionic lesson. Core completion requires all lectures, practice and short notes. The manual practice status takes precedence once edited. Before then older assigned sets still supply the practice status. Main and Advanced PYQ statuses use pyqMain and pyqAdvanced. Earlier combined PYQ records remain unclassified.
+
+Older linked tasks show the original completion until checked manually. To-do actions never complete lectures or log study time. The old reviews collection remains stored. The simplified app uses the guidance field in Settings.
 
 Use a MongoDB replica set for atomic lecture and day updates. A standalone development instance performs these writes separately. Study time is recorded in minutes. Unmeasured lectures do not add time. Change history stores the actor and a label, not a recoverable copy of each record.
 
