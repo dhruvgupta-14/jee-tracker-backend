@@ -177,6 +177,14 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   assert.equal(undone.done, false);
   assert.ok(undone.date >= today);
   assert.equal((await request('/tasks')).tasks[0].status,'todo');
+  await request('/tasks/'+task._id,'PUT',{status:'done'});
+  assert.equal((await request('/tasks')).tasks.find(t=>t._id===task._id).status,'done');
+  assert.equal((await request('/daily/'+today)).day.lectures.length,0);
+  await request('/tasks/'+task._id,'PUT',{status:'todo'});
+  const simple = (await request('/tasks','POST',{title:'Review rotation',subject:'physics',date:today},201)).task;
+  assert.equal(simple.mentor,false);
+  await request('/tasks/'+simple._id,'PUT',{status:'done'});
+  assert.equal((await request('/tasks')).tasks.find(t=>t._id===simple._id).status,'done');
   const sessions = '/daily/'+today+'/sessions';
   const analytics = (from, to) => '/daily/sessions?from='+from+'&to='+to;
   const range = analytics(today,today);

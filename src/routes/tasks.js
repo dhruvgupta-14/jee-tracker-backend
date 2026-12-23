@@ -11,7 +11,7 @@ const router = Router();
 const Task = mongoose.model('Task', new mongoose.Schema({
   title: String, date: String, originalDate: String, note: String, subject: String, chapterId: String,
   priority: String, author: String, mentor: Boolean, updatedBy: String, status: String, rank: Number,
-  lecture: Number, practice: Number, kind: String,
+  lecture: Number, practice: Number, kind: String, manualStatus: Boolean,
 }, { timestamps: true, optimisticConcurrency: true }));
 
 const fields = z.object({
@@ -49,7 +49,7 @@ async function listTasks(filter = {}) {
     DailyLog.find({ date: { $in: tasks.filter(t => t.practice).map(t => t.date) } }).select('date practice.slot practice.done practice.chapter practice.subject').lean(),
   ]);
   for (const t of tasks) {
-    if (t.status === 'dismissed') continue;
+    if (t.manualStatus || t.status === 'dismissed') continue;
     const done = t.lecture ? chs.find(c => String(c._id) === t.chapterId)?.lectures.some(l => l.no === t.lecture && l.done)
       : t.practice ? logs.find(l => l.date === t.date)?.practice.some(p => p.slot === t.practice && p.done && (!t.chapterId || String(p.chapter) === t.chapterId) && (!t.subject || t.subject === p.subject)) : null;
     if (t.lecture || t.practice) t.status = done ? 'done' : t.status === 'doing' ? 'doing' : 'todo';
@@ -91,10 +91,9 @@ router.put('/:id', async (req, res) => {
   if (!task) throw notFound('Task not found');
   const patch = fields.partial().parse(req.body);
   task.set(patch);
-  if ((task.lecture || task.practice) && task.status === 'done') {
-    if (patch.status === 'done') throw badRequest('Complete the linked session instead');
-    task.status = 'todo';
-  }
+  // Old links still supply completion until someone checks the task directly.
+  // Preserve the link and never change lecture history from a checklist action.
+  if (patch.status && (task.lecture || task.practice)) task.manualStatus = true;
   await validate(task);
   task.updatedBy = req.user.name;
   await task.save();
