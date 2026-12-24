@@ -13,7 +13,7 @@ Object.assign(process.env, {
   STUDENT_PASSWORD: randomUUID(), VIEWER_PASSWORD: randomUUID(),
 });
 const { createApp } = await import('../src/app.js');
-const { bootstrap } = await import('../src/lib/bootstrap.js');
+const { bootstrap, syncSyllabus } = await import('../src/lib/bootstrap.js');
 const { todayStr, addDays, weekday } = await import('../src/lib/dates.js');
 const { scheduleRows } = await import('../src/routes/schedule.js');
 const { daySummary } = await import('../src/routes/daily.js');
@@ -145,7 +145,28 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   const logged = (await request('/schedule')).rows.find(r => r.live && r.no === 2);
   assert.equal(logged.done, true);
   assert.equal(logged.date, today);
+  const countPath = path + '/lecture-count';
+  const resize = (previousTotal,totalLectures,status=200) =>
+    request(countPath,'PUT',{previousTotal,totalLectures},status);
+  const total = ch.totalLectures;
+  for (const invalid of [0,1,2.5,1001]) await resize(total,invalid,400);
+  const expanded = (await resize(total,total+2)).chapter;
+  assert.equal(expanded.lectures.length,total+2);
+  assert.deepEqual(expanded.doneNos,[1,2]);
+  await resize(total,total+1,400);
+  await syncSyllabus();
+  const courseRows = async () => (await request('/schedule')).rows.filter(r=>r.chapterId===ch.id);
+  assert.equal((await courseRows()).length,total+2);
+  assert.equal((await courseRows()).filter(r=>r.live).length,12);
+  const last = path+'/lectures/'+(total+2);
+  await request(last,'PUT',{note:'Keep'});
+  await resize(total+2,total,400);
+  await request(last,'PUT',{note:''});
   token = student;
+  const reduced = (await resize(total+2,total)).chapter;
+  assert.equal(reduced.lectures[1].doneOn,today);
+  assert.equal((await courseRows()).length,total);
+  await request(last,'PUT',{done:true},400);
   await request('/settings/guidance','PUT',{guidance:'Changed'},403);
   await request('/settings','PUT',{guidance:'Changed',targetMinutes:360});
   const settings = (await request('/settings')).settings;

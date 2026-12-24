@@ -45,6 +45,26 @@ router.get('/:id', async (req, res) => {
   await respond(res, ch);
 });
 
+const lectureCount = z.number().int().min(1).max(1000);
+router.put('/:id/lecture-count', requireEditor, async (req, res) => {
+  const { totalLectures, previousTotal } = z.object({
+    totalLectures: lectureCount, previousTotal: lectureCount,
+  }).parse(req.body);
+  const ch = await loadChapter(req.params.id);
+  if (ch.totalLectures !== previousTotal) throw badRequest('Lecture count changed. Refresh before editing.');
+  if (totalLectures < previousTotal) {
+    const removed = ch.lectures.filter(l => l.no > totalLectures);
+    if (removed.some(l => l.done || l.doneAt || l.doneOn || l.note)) {
+      throw badRequest('Keep all lectures with saved progress or notes.');
+    }
+    ch.lectures = ch.lectures.filter(l => l.no <= totalLectures);
+  }
+  ch.totalLectures = totalLectures;
+  await ch.save();
+  res.locals.changeLabel = ch.name + ' · ' + totalLectures + ' lectures';
+  await respond(res, ch);
+});
+
 // Mark a lecture done/undone and/or set its note.
 // Marking done also adds it to that day's log, so the daily tracker and chapter stay in sync.
 const lectureSchema = z.object({

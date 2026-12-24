@@ -36,7 +36,9 @@ async function validate(task) {
   if (task.practice && !task.date) throw badRequest('Practice needs a date');
   if (task.chapterId) {
     const chapter = await Chapter.findOne({ _id: task.chapterId, ...syllabusFilter() }).lean();
-    if (!chapter || chapter.subject !== task.subject || task.lecture > chapter.totalLectures) {
+    // A cancelled lecture must not prevent checking off an existing to-do.
+    const newLink = !task.isModified || task.isModified('lecture') || task.isModified('chapterId');
+    if (!chapter || chapter.subject !== task.subject || (newLink && task.lecture > chapter.totalLectures)) {
       throw badRequest('Review subject, chapter and lecture');
     }
   }

@@ -8,8 +8,10 @@ import { getSettings } from '../models/Settings.js';
 /** Insert/refresh syllabus chapters. Never touches progress fields. */
 export async function syncSyllabus() {
   for (const ch of SYLLABUS) {
-    const { key, ...fields } = ch;
-    await Chapter.updateOne({ key }, { $set: fields }, { upsert: true, setDefaultsOnInsert: true });
+    // The syllabus supplies the initial count. Teachers may change it mid-course.
+    const { key, totalLectures, ...fields } = ch;
+    await Chapter.updateOne({ key }, { $set: fields, $setOnInsert: { totalLectures } },
+      { upsert: true, setDefaultsOnInsert: true });
   }
   return SYLLABUS.length;
 }
