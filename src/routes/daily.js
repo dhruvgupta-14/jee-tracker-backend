@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { DailyLog, PRACTICE_TYPES, SESSION_TYPES, CLOCK_TIME } from '../models/DailyLog.js';
+import { DailyLog, PRACTICE_TYPES, SESSION_TYPES, SLEEP_TYPES, CLOCK_TIME } from '../models/DailyLog.js';
 import { Chapter } from '../models/Chapter.js';
 import { getSettings } from '../models/Settings.js';
 import { requireEditor } from '../middleware/auth.js';
-import { clockTime, isDateStr, todayStr } from '../lib/dates.js';
+import { addDays, clockTime, isDateStr, todayStr } from '../lib/dates.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { SUBJECTS, syllabusFilter } from '../data/syllabus.js';
 
@@ -22,6 +22,14 @@ function clockMinutes(time) {
 }
 
 const duration = s => clockMinutes(s.end) - clockMinutes(s.start);
+const sleepMinutes = s => duration(s) + (s.start > s.end ? 1440 : 0);
+
+function sleepSummary(entries) {
+  if (!entries?.length) return null;
+  const totals = { night: 0, nap: 0 };
+  for (const entry of entries) totals[entry.type] += sleepMinutes(entry);
+  return totals;
+}
 
 export function daySummary(log) {
   const lecturesBySubject = Object.fromEntries(SUBJECTS.map((s) => [s, 0]));
@@ -68,6 +76,7 @@ export function daySummary(log) {
   }
   return {
     minutes, legacyMinutes, sessionCount: sessions.length,
+    sleep: sleepSummary(log.sleep),
     lectureMinutes, attempted, correct, revision, subjectStats,
     date: log.date,
     lectures: (log?.lectures || []).length,
@@ -125,6 +134,9 @@ async function fullDay(date) {
       id: String(log.activeSession._id), start: log.activeSession.start, startSecond: log.activeSession.startSecond,
     } : null,
     unfinishedDate: unfinished?.date || null,
+    sleep: (log?.sleep || []).map(s => ({
+      id: String(s._id), type: s.type, start: s.start, end: s.end, minutes: sleepMinutes(s),
+    })).sort((a,b) => a.end.localeCompare(b.end)),
     sessions: (log?.sessions || []).map(s => ({
       id: String(s._id), subject: s.subject, topic: s.topic, type: s.type,
       start: s.start, end: s.end, minutes: duration(s),
@@ -167,6 +179,56 @@ router.get('/sessions', async (req, res) => {
 router.get('/:date', async (req, res) => {
   res.json({ day: await fullDay(checkDate(req.params.date)) });
 });
+
+const sleepInput = z.object({
+  type: z.enum(SLEEP_TYPES),
+  start: z.string().regex(CLOCK_TIME, 'Use HH:mm'),
+  end: z.string().regex(CLOCK_TIME, 'Use HH:mm'),
+}).refine(s => s.start !== s.end, 'Sleep and wake-up times must differ.')
+  .refine(s => s.type !== 'nap' || s.start < s.end, 'A nap must end later on the same day.');
+
+// Compare neighboring logs too. A night ending tomorrow may start on this date.
+function interval(date, entry) {
+  const startDay = entry.start > entry.end ? addDays(date, -1) : date;
+  return { start: startDay + 'T' + entry.start, end: date + 'T' + entry.end };
+}
+
+async function writeSleep(req, res) {
+  const date = checkDate(req.params.date);
+  const { id } = req.params;
+  const log = (await DailyLog.findOne({ date })) || new DailyLog({ date });
+  const existing = id && log.sleep.id(id);
+  if (id && !existing) throw notFound('Sleep entry not found');
+  if (req.method === 'DELETE') {
+    existing.deleteOne();
+  } else {
+    const input = sleepInput.parse(req.body);
+    if (date === todayStr() && input.end > clockTime().slice(0,5)) {
+      throw badRequest('Wake-up time is still in the future.');
+    }
+    const candidate = interval(date, input);
+    const neighbors = await DailyLog.find({ date: { $in: [addDays(date, -1), addDays(date, 1)] } })
+      .select('date sleep').lean();
+    for (const day of [log, ...neighbors]) {
+      for (const entry of day.sleep || []) {
+        if (entry === existing) continue;
+        const other = interval(day.date, entry);
+        if (candidate.start < other.end && other.start < candidate.end) {
+          throw badRequest('This overlaps another sleep entry.');
+        }
+      }
+    }
+    if (existing) existing.set(input);
+    else log.sleep.push(input);
+  }
+  await log.save();
+  res.locals.changeLabel = 'Sleep · ' + date;
+  res.status(id ? 200 : 201).json({ day: await fullDay(date) });
+}
+
+router.post('/:date/sleep', requireEditor, writeSleep);
+router.put('/:date/sleep/:id', requireEditor, writeSleep);
+router.delete('/:date/sleep/:id', requireEditor, writeSleep);
 
 const startInput = z.object({ start: z.string().regex(CLOCK_TIME, 'Use HH:mm') });
 

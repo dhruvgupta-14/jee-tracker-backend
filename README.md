@@ -64,6 +64,8 @@ Marking a lecture done in the app also adds it to that day's log. Earlier work e
 | PUT | `/api/chapters/:id/lecture-count` | Send `previousTotal` and `totalLectures`. Only unused trailing lectures can be removed. |
 | POST | `/api/daily/:date/active-session` | Start today's session with `start` in HH:mm format |
 | DELETE | `/api/daily/:date/active-session/:id` | Discard a running session |
+| POST | `/api/daily/:date/sleep` | Log sleep on the wake-up date with `type` (night or nap), `start` and `end` (HH:mm) |
+| PUT, DELETE | `/api/daily/:date/sleep/:id` | Edit or remove a sleep entry |
 | GET, POST, PUT | `/api/tasks`, `/api/tasks/:id` | To-dos, doubts, revision and assigned sets |
 | PUT | `/api/settings/guidance` | Mentor message, up to 500 characters. Send an empty message to clear it. |
 | GET | `/api/changes` | Recent edits by account |
@@ -76,6 +78,8 @@ Older linked tasks show the original completion until checked manually. To-do ac
 Use a MongoDB replica set for atomic lecture and day updates. A standalone development instance performs these writes separately. Study time is recorded in minutes. Unmeasured lectures do not add time. Change history stores the actor and a label, not a recoverable copy of each record.
 
 Daily responses include the current draft in `activeSession`. Send its ID as `activeId` with the completed session to `POST /api/daily/:date/sessions`. This saves the session and clears the draft in one write. Only completed sessions contribute to analytics.
+
+The daily log returns sleep entries with calculated minutes. Range summaries return `sleep` as night and nap minutes or null for an unlogged date. Night sleep can start on the previous day. Naps must start and end on the same day. Sleep does not count toward study analytics or streaks.
 
 ## Testing
 

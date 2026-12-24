@@ -94,6 +94,18 @@ test('unknown lecture time does not create a zero hour data point', () => {
   assert.equal(daySummary({date:'2026-12-21',lectures:[{subject:'physics',minutes:0}]}).minutes,0);
 });
 
+test('sleep uses the wake-up date and leaves study time untouched', () => {
+  assert.equal(daySummary({date:'2026-12-22'}).sleep,null);
+  const summary = daySummary({date:'2026-12-22', sleep:[
+    {type:'night',start:'23:00',end:'07:30'},
+    {type:'nap',start:'13:00',end:'14:00'},
+    {type:'nap',start:'16:00',end:'17:00'},
+  ]});
+  assert.deepEqual(summary.sleep,{night:510,nap:120});
+  assert.equal(summary.minutes,null);
+  assert.equal(summary.sessionCount,0);
+});
+
 test('isolated study and planning workflow', { skip: !port }, async t => {
   await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
   const server = createApp().listen(0, '127.0.0.1');
@@ -300,7 +312,38 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   assert.equal(dashboard.today.lectures,0);
   assert.equal(dashboard.today.practiceDone,0);
   assert.equal(dashboard.heatmap.at(-1).sessions,1);
+  const sleep = '/daily/'+yesterday+'/sleep';
+  const night = {type:'night',start:'23:00',end:'07:30'};
+  const nap = {type:'nap',start:'14:00',end:'16:00'};
+  const recorded = (await request(sleep,'POST',{...night,minutes:30},201)).day.sleep[0];
+  assert.equal(recorded.minutes,510);
+  await request(sleep,'POST',night,400);
+  await request(sleep,'POST',{...nap,start:'07:29'},400);
+  await request(sleep,'POST',{...nap,start:'18:00'},400);
+  await request(sleep,'POST',{...nap,start:'16:00'},400);
+  await request(sleep,'POST',{...nap,type:'other'},400);
+  await request(sleep,'POST',{...nap,end:'24:00'},400);
+  await request('/daily/'+addDays(today,1)+'/sleep','POST',night,400);
+  const prior = '/daily/'+addDays(today,-2)+'/sleep';
+  await request(prior,'POST',{...nap,start:'22:30',end:'23:15'},400);
+  const loggedNap = (await request(sleep,'POST',nap,201)).day.sleep[1];
+  const sleepStats = async () => (await request('/daily?from='+yesterday+'&to='+yesterday)).days[0];
+  assert.deepEqual((await sleepStats()).sleep,{night:510,nap:120});
+  assert.equal((await sleepStats()).minutes,null);
+  assert.deepEqual((await request(analytics(yesterday,yesterday))).sessions,[]);
+  assert.equal((await request('/dashboard')).streak.current,1);
   token = student;
+  const napPath = sleep+'/'+loggedNap.id;
+  await request(napPath,'PUT',{...nap,end:'15:30'});
+  assert.deepEqual((await sleepStats()).sleep,{night:510,nap:90});
+  await request(napPath,'DELETE');
+  await request(napPath,'DELETE',undefined,404);
+  await request(sleep+'/'+recorded.id,'DELETE');
+  assert.equal((await sleepStats()).sleep,null);
+  const midnight = (await request('/daily/'+today+'/sleep','POST',{...night,end:'00:00'},201)).day;
+  assert.equal(midnight.sleep[0].minutes,60);
+  assert.equal(midnight.minutes,75);
+  await request(sleep,'POST',{...nap,start:'22:00',end:'23:15'},400);
   const study = '/study/'+ch.id;
   const entry = {kind:'Mistake',date:today,attempted:0,correct:0,skipped:0,year:null,reference:'Q3',confidence:'Low'};
   const {entry:mistake}=await request(study,'POST',entry,201);

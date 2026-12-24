@@ -3,6 +3,13 @@ import { SUBJECTS } from '../data/syllabus.js';
 
 export const SESSION_TYPES = ['lecture', 'practice', 'revision', 'test', 'other'];
 export const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const SLEEP_TYPES = ['night', 'nap'];
+
+const sleepSchema = new mongoose.Schema({
+  type: { type: String, required: true, enum: SLEEP_TYPES },
+  start: { type: String, required: true, match: CLOCK_TIME },
+  end: { type: String, required: true, match: CLOCK_TIME },
+});
 
 const sessionSchema = new mongoose.Schema({
   start: { type: String, required: true, match: CLOCK_TIME },
@@ -50,6 +57,7 @@ const dailyLogSchema = new mongoose.Schema(
       startSecond: { type: Number, default: 0, min: 0, max: 59 },
     }),
     sessions: { type: [sessionSchema], default: [] },
+    sleep: { type: [sleepSchema], default: [] }, // Stored on the wake-up date.
     lectures: { type: [lectureEntrySchema], default: [] },
     practice: { type: [practiceSchema], default: [] },
     dayNote: { type: String, default: '' },
