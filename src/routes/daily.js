@@ -4,7 +4,7 @@ import { DailyLog, PRACTICE_TYPES, SESSION_TYPES, CLOCK_TIME } from '../models/D
 import { Chapter } from '../models/Chapter.js';
 import { getSettings } from '../models/Settings.js';
 import { requireEditor } from '../middleware/auth.js';
-import { isDateStr, todayStr } from '../lib/dates.js';
+import { clockTime, isDateStr, todayStr } from '../lib/dates.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { SUBJECTS, syllabusFilter } from '../data/syllabus.js';
 
@@ -79,7 +79,11 @@ export function daySummary(log) {
 }
 
 async function fullDay(date) {
-  const [log, settings] = await Promise.all([DailyLog.findOne({ date }).lean(), getSettings()]);
+  const [log, settings, unfinished] = await Promise.all([
+    DailyLog.findOne({ date }).lean(), getSettings(),
+    date === todayStr() && DailyLog.findOne({ date: { $lt: date }, 'activeSession.start': { $exists: true } })
+      .sort({ date: -1 }).select('date').lean(),
+  ]);
   const summary = daySummary(log || { date });
   const ids = [
     ...(log?.lectures || []).map((l) => l.chapter),
@@ -117,6 +121,10 @@ async function fullDay(date) {
       minutes: l.minutes ?? null,
     })),
     practice,
+    activeSession: log?.activeSession ? {
+      id: String(log.activeSession._id), start: log.activeSession.start, startSecond: log.activeSession.startSecond,
+    } : null,
+    unfinishedDate: unfinished?.date || null,
     sessions: (log?.sessions || []).map(s => ({
       id: String(s._id), subject: s.subject, topic: s.topic, type: s.type,
       start: s.start, end: s.end, minutes: duration(s),
@@ -160,6 +168,38 @@ router.get('/:date', async (req, res) => {
   res.json({ day: await fullDay(checkDate(req.params.date)) });
 });
 
+const startInput = z.object({ start: z.string().regex(CLOCK_TIME, 'Use HH:mm') });
+
+router.post('/:date/active-session', requireEditor, async (req, res) => {
+  const date = checkDate(req.params.date);
+  const { start } = startInput.parse(req.body);
+  const now = clockTime();
+  if (date !== todayStr() || start > now.slice(0,5)) throw badRequest('Choose a start time today up to now.');
+  const log = (await DailyLog.findOne({ date })) || new DailyLog({ date });
+  if (log.activeSession) throw badRequest('A session is already running. Refresh to see it.');
+  if (log.sessions.some(s => s.end > start)) throw badRequest('Start after the last saved session.');
+  log.activeSession = { start, startSecond: start === now.slice(0,5) ? Number(now.slice(-2)) : 0 };
+  await log.save();
+  res.locals.changeLabel = 'Started session · ' + date;
+  res.status(201).json({ day: await fullDay(date) });
+});
+
+function checkActive(log, id) {
+  if (!log?.activeSession || String(log.activeSession._id) !== id) {
+    throw badRequest('This session is no longer running. Refresh to see the latest log.');
+  }
+}
+
+router.delete('/:date/active-session/:id', requireEditor, async (req, res) => {
+  const date = checkDate(req.params.date);
+  const log = await DailyLog.findOne({ date });
+  checkActive(log, req.params.id);
+  log.activeSession = undefined;
+  await log.save();
+  res.locals.changeLabel = 'Discarded session · ' + date;
+  res.json({ day: await fullDay(date) });
+});
+
 const sessionInput = z.object({
   start: z.string().regex(CLOCK_TIME, 'Use HH:mm'),
   end: z.string().regex(CLOCK_TIME, 'Use HH:mm'),
@@ -181,6 +221,13 @@ async function writeSession(req, res) {
     const input = sessionInput.parse(req.body);
     if (log.sessions.some(s => s !== existing && s.start < input.end && input.start < s.end)) {
       throw badRequest('This time overlaps another study session');
+    }
+    // Complete the exact draft in the same atomic day write as the new interval.
+    if (!id && req.body.activeId !== undefined) {
+      checkActive(log, req.body.activeId);
+      log.activeSession = undefined;
+    } else if (log.activeSession && input.end > log.activeSession.start) {
+      throw badRequest('This time overlaps the running session.');
     }
     if (existing) existing.set(input);
     else log.sessions.push(input);

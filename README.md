@@ -3,7 +3,7 @@
 Node.js + Express + MongoDB API for the JEE prep tracker.
 
 - **Two accounts** are configured through the environment. The student and mentor can both edit progress. The mentor can publish one shared message on To-do. The existing `viewer` role and `VIEWER_*` variables identify the mentor for compatibility. There is no sign-up.
-- **Class 11 syllabus** (42 chapters, 414 lectures) is loaded automatically from `src/data/syllabus.js`.
+- **Class 11 syllabus** starts with 42 chapters and 414 lectures from `src/data/syllabus.js`. After the first sync, the database supplies each chapter's editable lecture count.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ npm run dev              # http://localhost:4000/api/health
 3. Set the environment variables (see `.env.example`):
    `MONGODB_URI`, `CORS_ORIGIN` (your Vercel URL, e.g. `https://jee-tracker.vercel.app`),
    `STUDENT_*`, `VIEWER_*`. `JWT_SECRET` is generated automatically by the blueprint.
-4. Open `https://<service>.onrender.com/api/health` → `{"ok":true,"db":"connected"}`.
+4. Open `https://<service>.onrender.com/api/health` and check that `ok` is true and `db` is connected. On Render, `build` identifies the deployed commit.
 
 **Free-tier note:** Render sleeps the service after 15 min idle; the first request then takes ~30–60 s.
 Optional: create a free monitor on [cron-job.org](https://cron-job.org) or UptimeRobot that calls
@@ -61,6 +61,9 @@ Marking a lecture done in the app also adds it to that day's log. Earlier work e
 |---|---|---|
 | GET | `/api/schedule` | Actual study dates and a rolling Class 11 lecture plan |
 | PUT | `/api/chapters/:id/baseline` | Correct undated work while protecting dated lectures |
+| PUT | `/api/chapters/:id/lecture-count` | Send `previousTotal` and `totalLectures`. Only unused trailing lectures can be removed. |
+| POST | `/api/daily/:date/active-session` | Start today's session with `start` in HH:mm format |
+| DELETE | `/api/daily/:date/active-session/:id` | Discard a running session |
 | GET, POST, PUT | `/api/tasks`, `/api/tasks/:id` | To-dos, doubts, revision and assigned sets |
 | PUT | `/api/settings/guidance` | Mentor message, up to 500 characters. Send an empty message to clear it. |
 | GET | `/api/changes` | Recent edits by account |
@@ -71,6 +74,8 @@ The schedule uses each chapter's lecture history and syllabus order. Dated compl
 Older linked tasks show the original completion until checked manually. To-do actions never complete lectures or log study time. The old reviews collection remains stored. The simplified app uses the guidance field in Settings.
 
 Use a MongoDB replica set for atomic lecture and day updates. A standalone development instance performs these writes separately. Study time is recorded in minutes. Unmeasured lectures do not add time. Change history stores the actor and a label, not a recoverable copy of each record.
+
+Daily responses include the current draft in `activeSession`. Send its ID as `activeId` with the completed session to `POST /api/daily/:date/sessions`. This saves the session and clears the draft in one write. Only completed sessions contribute to analytics.
 
 ## Testing
 

@@ -34,9 +34,12 @@ export function createApp() {
 
   // Public
   app.get('/', (req, res) => res.json({ name: 'jee-tracker-api', ok: true }));
-  app.get('/api/health', (req, res) =>
-    res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }),
-  );
+  app.get('/api/health', (req, res) => {
+    // Verify the deployed backend without signing in or touching study records.
+    const sha = process.env.RENDER_GIT_COMMIT;
+    const build = /^[a-f0-9]{40}$/i.test(sha) ? sha.slice(0, 7) : undefined;
+    res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', build });
+  });
   app.use('/api/auth', authRoutes);
 
   // Keep edits by the mentor separate from the student's own activity.

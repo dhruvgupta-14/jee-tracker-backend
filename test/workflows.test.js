@@ -113,6 +113,8 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
     assert.equal(response.status,status,method+' '+path+' '+(data.error || ''));
     return data;
   }
+  process.env.RENDER_GIT_COMMIT = '1234567890'.repeat(4);
+  assert.equal((await request('/health')).build,'1234567');
   await request('/schedule','GET',undefined,401);
   const login = async role => (await request('/auth/login','POST',{
     email:process.env[role+'_EMAIL'],password:process.env[role+'_PASSWORD'],
@@ -226,6 +228,37 @@ test('isolated study and planning workflow', { skip: !port }, async t => {
   }
   await request('/daily/'+addDays(today,1)+'/sessions','POST',lecture,400);
   const before = (await request('/schedule')).rows;
+  const active = '/daily/'+today+'/active-session';
+  const start = {start:'00:00'};
+  const { DailyLog } = await import('../src/models/DailyLog.js');
+  const past = await DailyLog.create({ date:yesterday,activeSession:{ start:'22:00' } });
+  assert.equal((await request('/daily/'+today)).day.unfinishedDate,yesterday);
+  await request('/daily/'+yesterday+'/active-session/'+past.activeSession._id,'DELETE');
+  assert.equal((await request('/daily/'+today)).day.unfinishedDate,null);
+  await request(active,'POST',{start:'24:00'},400);
+  await request('/daily/'+yesterday+'/active-session','POST',start,400);
+  const draft = (await request(active,'POST',start,201)).day;
+  assert.equal(draft.activeSession.start,start.start);
+  assert.equal(draft.minutes,20); // Existing practice minutes only.
+  assert.deepEqual((await request(range)).sessions,[]);
+  await request(active,'POST',start,400);
+  await request(sessions,'POST',lecture,400);
+  const activeId = draft.activeSession.id;
+  await request(sessions,'POST',{...lecture,activeId,topic:''},400);
+  assert.deepEqual((await request('/daily/'+today)).day.activeSession,draft.activeSession);
+  await request(active+'/'+activeId,'DELETE');
+  const running = (await request(active,'POST',start,201)).day.activeSession;
+  await request(active+'/'+activeId,'DELETE',undefined,400);
+  await request(sessions,'POST',{...lecture,activeId},400);
+  const finish = {...lecture,...start,end:'00:37',activeId:running.id};
+  const finished = (await request(sessions,'POST',finish,201)).day;
+  assert.equal(finished.activeSession,null);
+  assert.equal(finished.minutes,37);
+  assert.equal(finished.sessions[0].start,start.start);
+  assert.deepEqual((await request(range)).sessions,[{date:today,subject:'maths',type:'lecture',minutes:37}]);
+  await request(sessions,'POST',{...finish,start:'00:38',end:'00:50'},400);
+  await request(active,'POST',start,400);
+  await request(sessions+'/'+finished.sessions[0].id,'DELETE');
   const first = (await request(sessions,'POST',practice,201)).day.sessions[0];
   const saved = (await request(sessions,'POST',{...lecture,minutes:1234},201)).day;
   assert.equal(saved.minutes,165);

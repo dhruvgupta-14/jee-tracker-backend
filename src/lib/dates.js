@@ -16,6 +16,12 @@ export function todayStr(tz = config.timezone) {
   }).format(new Date());
 }
 
+export function clockTime() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: config.timezone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).format(new Date());
+}
+
 export function addDays(s, n) {
   const d = new Date(`${s}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

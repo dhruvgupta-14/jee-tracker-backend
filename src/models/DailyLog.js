@@ -44,6 +44,11 @@ const practiceSchema = new mongoose.Schema(
 const dailyLogSchema = new mongoose.Schema(
   {
     date: { type: String, required: true, unique: true }, // 'YYYY-MM-DD'
+    // A draft shares the day's version with completed sessions, but never contributes minutes.
+    activeSession: new mongoose.Schema({
+      start: { type: String, required: true, match: CLOCK_TIME },
+      startSecond: { type: Number, default: 0, min: 0, max: 59 },
+    }),
     sessions: { type: [sessionSchema], default: [] },
     lectures: { type: [lectureEntrySchema], default: [] },
     practice: { type: [practiceSchema], default: [] },
